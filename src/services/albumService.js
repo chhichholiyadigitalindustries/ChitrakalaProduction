@@ -1,3 +1,4 @@
+import { publicAsset } from '../config/seo.js';
 import { WEDDING_ALBUMS, WEDDING_CATEGORIES } from '../data/placeholderMedia.js';
 import { isSupabaseConfigured, supabase } from '../lib/supabaseClient.js';
 import {
@@ -48,7 +49,7 @@ function mapDbImageRow(row) {
     aspectRatio: row.aspect_ratio || '4/5',
     thumbnailSrc: resolvedUrl,
     fullSrc: resolvedUrl,
-    fallbackSrc: '/placeholders/editorial-bridal.svg',
+    fallbackSrc: publicAsset('/placeholders/editorial-bridal.svg'),
     alt: row.image_alt || row.image_title || 'Chitrakala Production wedding photograph',
     storagePath: row.storage_path || row.image_path || null,
     displayOrder: row.display_order ?? 0,
@@ -63,7 +64,7 @@ function mapDbAlbumRow(row, images = []) {
       STORAGE_BUCKETS.WEDDING_PHOTOS
     ) ||
     images[0]?.thumbnailSrc ||
-    '/placeholders/hero-ceremony.svg';
+    publicAsset('/placeholders/hero-ceremony.svg');
 
   return {
     id: row.id,
@@ -78,7 +79,7 @@ function mapDbAlbumRow(row, images = []) {
     coverImage: {
       thumbnailSrc: resolvedCover,
       fullSrc: resolvedCover,
-      fallbackSrc: '/placeholders/hero-ceremony.svg',
+      fallbackSrc: publicAsset('/placeholders/hero-ceremony.svg'),
       alt: `${row.title} — ${row.category}`,
       aspectRatio: '3/2',
     },

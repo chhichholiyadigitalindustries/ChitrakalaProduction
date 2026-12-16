@@ -6,6 +6,8 @@
  * Zero fictional client names, testimonials, or wedding dates are invented.
  */
 
+import { publicAsset } from '../config/seo.js';
+
 export const WEDDING_CATEGORIES = [
   'All Stories',
   'Weddings',
@@ -37,9 +39,9 @@ function studioPlate(
     title,
     caption,
     aspectRatio,
-    thumbnailSrc: `/studio-media/thumb/${slug}.webp`,
-    fullSrc: `/studio-media/full/${slug}.webp`,
-    fallbackSrc,
+    thumbnailSrc: publicAsset(`/studio-media/thumb/${slug}.webp`),
+    fullSrc: publicAsset(`/studio-media/full/${slug}.webp`),
+    fallbackSrc: publicAsset(fallbackSrc),
     alt: alt || `${title} — Chitrakala Production`,
     isPlaceholder: false,
   };
@@ -47,8 +49,8 @@ function studioPlate(
 
 export const HERO_PLACEHOLDER = {
   id: 'hero-main',
-  src: '/studio-media/full/5d3a1630.webp',
-  fallbackSrc: '/placeholders/hero-ceremony.svg',
+  src: publicAsset('/studio-media/full/5d3a1630.webp'),
+  fallbackSrc: publicAsset('/placeholders/hero-ceremony.svg'),
   alt: 'Indian bride smiling beneath an embroidered crimson dupatta veil — Chitrakala Production',
   aspectRatio: '16/9',
   isPlaceholder: false,
@@ -58,8 +60,8 @@ export const HERO_PLACEHOLDER = {
 export const HOME_INTRO_DIPTYCH = [
   {
     id: 'intro-heirloom-details',
-    src: '/studio-media/thumb/5d3a1620.webp',
-    fallbackSrc: '/placeholders/ritual-detail.svg',
+    src: publicAsset('/studio-media/thumb/5d3a1620.webp'),
+    fallbackSrc: publicAsset('/placeholders/ritual-detail.svg'),
     alt: 'Dramatic bridal jewelry, kundan necklace, and mehndi detail in chiaroscuro light',
     title: 'Heirloom Gold & Stillness',
     meta: 'Study I',
@@ -68,8 +70,8 @@ export const HOME_INTRO_DIPTYCH = [
   },
   {
     id: 'intro-courtyard-teal',
-    src: '/studio-media/thumb/cps-2422.webp',
-    fallbackSrc: '/placeholders/editorial-bridal.svg',
+    src: publicAsset('/studio-media/thumb/cps-2422.webp'),
+    fallbackSrc: publicAsset('/placeholders/editorial-bridal.svg'),
     alt: 'Bridal portrait in teal handloom attire nestled in evening garden foliage',
     title: 'Evening Courtyard Light',
     meta: 'Study II',
@@ -80,8 +82,8 @@ export const HOME_INTRO_DIPTYCH = [
 
 export const PHILOSOPHY_EMOTION_PHOTO = {
   id: 'philosophy-emotion',
-  src: '/studio-media/full/5d3a1654.webp',
-  fallbackSrc: '/placeholders/ritual-detail.svg',
+  src: publicAsset('/studio-media/full/5d3a1654.webp'),
+  fallbackSrc: publicAsset('/placeholders/ritual-detail.svg'),
   alt: 'Monochrome portrait of an Indian bride veiled in quiet shadow',
   title: 'Shadow, Breath & Poise',
   meta: 'Studio Archive · Plate',
@@ -91,8 +93,8 @@ export const PHILOSOPHY_EMOTION_PHOTO = {
 
 export const HOME_STUDIO_PHOTO = {
   id: 'studio-home-01',
-  src: '/studio-media/full/cps-2432.webp',
-  fallbackSrc: '/placeholders/studio-craft.svg',
+  src: publicAsset('/studio-media/full/cps-2432.webp'),
+  fallbackSrc: publicAsset('/placeholders/studio-craft.svg'),
   alt: 'Bridal portrait standing beside heritage sandstone arches in warm afternoon sun',
   title: 'Sandstone & Heritage',
   meta: 'Chitrakala Production',
@@ -102,8 +104,8 @@ export const HOME_STUDIO_PHOTO = {
 
 export const STUDIO_CRAFT_PLACEHOLDER = {
   id: 'studio-craft-01',
-  src: '/studio-media/full/dsc-2094.webp',
-  fallbackSrc: '/placeholders/studio-craft.svg',
+  src: publicAsset('/studio-media/full/dsc-2094.webp'),
+  fallbackSrc: publicAsset('/placeholders/studio-craft.svg'),
   alt: 'Golden backlit Indian bridal profile framed inside embroidered dupatta',
   aspectRatio: '4/5',
   isPlaceholder: false,
@@ -112,8 +114,8 @@ export const STUDIO_CRAFT_PLACEHOLDER = {
 export const ABOUT_EDITORIAL_GALLERY = [
   {
     id: 'about-frame-01',
-    src: '/studio-media/thumb/9i1a1098-1.webp',
-    fallbackSrc: '/placeholders/editorial-bridal.svg',
+    src: publicAsset('/studio-media/thumb/9i1a1098-1.webp'),
+    fallbackSrc: publicAsset('/placeholders/editorial-bridal.svg'),
     alt: 'Editorial portrait in satin gloves and layered pearls under studio lighting',
     title: 'Classic Glamour Study',
     meta: 'Studio Lighting I',
@@ -122,8 +124,8 @@ export const ABOUT_EDITORIAL_GALLERY = [
   },
   {
     id: 'about-frame-02',
-    src: '/studio-media/thumb/9i1a1197.webp',
-    fallbackSrc: '/placeholders/studio-craft.svg',
+    src: publicAsset('/studio-media/thumb/9i1a1197.webp'),
+    fallbackSrc: publicAsset('/placeholders/studio-craft.svg'),
     alt: 'Contemporary editorial portrait with hat and layered pearls',
     title: 'Light & Form',
     meta: 'Studio Lighting II',
@@ -140,9 +142,9 @@ export const FILM_PLACEHOLDERS = [
     title: 'Beneath the Crimson Veil',
     duration: 'Sample Reel · 1080p',
     format: '2.39:1 Cinema · Sample Video Stream',
-    thumbnailSrc: '/studio-media/thumb/5d3a1630.webp',
-    posterSrc: '/studio-media/full/5d3a1630.webp',
-    fallbackPoster: '/placeholders/film-frame-aerial.svg',
+    thumbnailSrc: publicAsset('/studio-media/thumb/5d3a1630.webp'),
+    posterSrc: publicAsset('/studio-media/full/5d3a1630.webp'),
+    fallbackPoster: publicAsset('/placeholders/film-frame-aerial.svg'),
     posterAlt: 'Crimson veil wedding film cover — Chitrakala Production',
     videoUrl: SAMPLE_LICENSED_VIDEO,
     description:
@@ -156,9 +158,9 @@ export const FILM_PLACEHOLDERS = [
     title: 'Polki, Silk & Candlelight',
     duration: 'Sample Reel · 1080p',
     format: '16:9 Cinema · Sample Video Stream',
-    thumbnailSrc: '/studio-media/thumb/5d3a1620.webp',
-    posterSrc: '/studio-media/full/5d3a1620.webp',
-    fallbackPoster: '/placeholders/hero-ceremony.svg',
+    thumbnailSrc: publicAsset('/studio-media/thumb/5d3a1620.webp'),
+    posterSrc: publicAsset('/studio-media/full/5d3a1620.webp'),
+    fallbackPoster: publicAsset('/placeholders/hero-ceremony.svg'),
     posterAlt: 'Bridal heirloom jewelry film cover — Chitrakala Production',
     videoUrl: SAMPLE_LICENSED_VIDEO,
     description:
@@ -172,9 +174,9 @@ export const FILM_PLACEHOLDERS = [
     title: 'Glances Before the Pheras',
     duration: 'Sample Teaser · 1080p',
     format: '16:9 Teaser · Sample Video Stream',
-    thumbnailSrc: '/studio-media/thumb/dsc-2086.webp',
-    posterSrc: '/studio-media/full/dsc-2086.webp',
-    fallbackPoster: '/placeholders/ritual-detail.svg',
+    thumbnailSrc: publicAsset('/studio-media/thumb/dsc-2086.webp'),
+    posterSrc: publicAsset('/studio-media/full/dsc-2086.webp'),
+    fallbackPoster: publicAsset('/placeholders/ritual-detail.svg'),
     posterAlt: 'Bridal matha-patti close-up teaser cover — Chitrakala Production',
     videoUrl: SAMPLE_LICENSED_VIDEO,
     description:
@@ -188,9 +190,9 @@ export const FILM_PLACEHOLDERS = [
     title: 'Sandstone Courtyard',
     duration: 'Sample Reel · 1080p',
     format: '2.39:1 Cinema · Sample Video Stream',
-    thumbnailSrc: '/studio-media/thumb/cps-2432.webp',
-    posterSrc: '/studio-media/full/cps-2432.webp',
-    fallbackPoster: '/placeholders/prewedding-architectural.svg',
+    thumbnailSrc: publicAsset('/studio-media/thumb/cps-2432.webp'),
+    posterSrc: publicAsset('/studio-media/full/cps-2432.webp'),
+    fallbackPoster: publicAsset('/placeholders/prewedding-architectural.svg'),
     posterAlt: 'Sandstone heritage courtyard film cover — Chitrakala Production',
     videoUrl: SAMPLE_LICENSED_VIDEO,
     description:
@@ -211,9 +213,9 @@ export const WEDDING_ALBUMS = [
     location: null,
     layoutRole: 'lead',
     coverImage: {
-      thumbnailSrc: '/studio-media/thumb/5d3a1630.webp',
-      fullSrc: '/studio-media/full/5d3a1630.webp',
-      fallbackSrc: '/placeholders/hero-ceremony.svg',
+      thumbnailSrc: publicAsset('/studio-media/thumb/5d3a1630.webp'),
+      fullSrc: publicAsset('/studio-media/full/5d3a1630.webp'),
+      fallbackSrc: publicAsset('/placeholders/hero-ceremony.svg'),
       alt: 'Indian bride beneath crimson embroidered veil — Chitrakala Production',
       aspectRatio: '3/2',
     },
@@ -285,9 +287,9 @@ export const WEDDING_ALBUMS = [
     location: null,
     layoutRole: 'tall',
     coverImage: {
-      thumbnailSrc: '/studio-media/thumb/dsc-2086.webp',
-      fullSrc: '/studio-media/full/dsc-2086.webp',
-      fallbackSrc: '/placeholders/editorial-bridal.svg',
+      thumbnailSrc: publicAsset('/studio-media/thumb/dsc-2086.webp'),
+      fullSrc: publicAsset('/studio-media/full/dsc-2086.webp'),
+      fallbackSrc: publicAsset('/placeholders/editorial-bridal.svg'),
       alt: 'Close-up portrait of bridal matha-patti and serene expression',
       aspectRatio: '3/2',
     },
@@ -349,9 +351,9 @@ export const WEDDING_ALBUMS = [
     location: null,
     layoutRole: 'wide',
     coverImage: {
-      thumbnailSrc: '/studio-media/thumb/dsc-2066.webp',
-      fullSrc: '/studio-media/full/dsc-2066.webp',
-      fallbackSrc: '/placeholders/editorial-bridal.svg',
+      thumbnailSrc: publicAsset('/studio-media/thumb/dsc-2066.webp'),
+      fullSrc: publicAsset('/studio-media/full/dsc-2066.webp'),
+      fallbackSrc: publicAsset('/placeholders/editorial-bridal.svg'),
       alt: 'Radiant bridal portrait highlighting polki necklace and nath',
       aspectRatio: '4/5',
     },
@@ -408,9 +410,9 @@ export const WEDDING_ALBUMS = [
     location: null,
     layoutRole: 'portrait',
     coverImage: {
-      thumbnailSrc: '/studio-media/thumb/cps-2432.webp',
-      fullSrc: '/studio-media/full/cps-2432.webp',
-      fallbackSrc: '/placeholders/prewedding-architectural.svg',
+      thumbnailSrc: publicAsset('/studio-media/thumb/cps-2432.webp'),
+      fullSrc: publicAsset('/studio-media/full/cps-2432.webp'),
+      fallbackSrc: publicAsset('/placeholders/prewedding-architectural.svg'),
       alt: 'Pre-wedding heritage sandstone gateway portrait in teal attire',
       aspectRatio: '4/5',
     },
@@ -457,9 +459,9 @@ export const WEDDING_ALBUMS = [
     location: null,
     layoutRole: 'pair-left',
     coverImage: {
-      thumbnailSrc: '/studio-media/thumb/cps-2422.webp',
-      fullSrc: '/studio-media/full/cps-2422.webp',
-      fallbackSrc: '/placeholders/editorial-bridal.svg',
+      thumbnailSrc: publicAsset('/studio-media/thumb/cps-2422.webp'),
+      fullSrc: publicAsset('/studio-media/full/cps-2422.webp'),
+      fallbackSrc: publicAsset('/placeholders/editorial-bridal.svg'),
       alt: 'Outdoor engagement portrait in embroidered teal saree',
       aspectRatio: '4/5',
     },
@@ -506,9 +508,9 @@ export const WEDDING_ALBUMS = [
     location: null,
     layoutRole: 'pair-right',
     coverImage: {
-      thumbnailSrc: '/studio-media/thumb/02.webp',
-      fullSrc: '/studio-media/full/02.webp',
-      fallbackSrc: '/placeholders/studio-craft.svg',
+      thumbnailSrc: publicAsset('/studio-media/thumb/02.webp'),
+      fullSrc: publicAsset('/studio-media/full/02.webp'),
+      fallbackSrc: publicAsset('/placeholders/studio-craft.svg'),
       alt: 'Groom portrait in embroidered ivory sherwani beneath billowing white veil',
       aspectRatio: '4/5',
     },
@@ -555,9 +557,9 @@ export const WEDDING_ALBUMS = [
     location: null,
     layoutRole: 'wide',
     coverImage: {
-      thumbnailSrc: '/studio-media/thumb/5d3a0023.webp',
-      fullSrc: '/studio-media/full/5d3a0023.webp',
-      fallbackSrc: '/placeholders/studio-craft.svg',
+      thumbnailSrc: publicAsset('/studio-media/thumb/5d3a0023.webp'),
+      fullSrc: publicAsset('/studio-media/full/5d3a0023.webp'),
+      fallbackSrc: publicAsset('/placeholders/studio-craft.svg'),
       alt: 'Young boy portrait standing beside vintage toy car under golden light',
       aspectRatio: '4/5',
     },
@@ -602,9 +604,9 @@ export const FEATURED_STORIES_PLACEHOLDERS = [
     category: 'Weddings',
     subtitle: 'Chapter I · Weddings',
     aspectRatio: '3/2',
-    src: '/studio-media/thumb/5d3a1630.webp',
-    fullSrc: '/studio-media/full/5d3a1630.webp',
-    fallbackSrc: '/placeholders/hero-ceremony.svg',
+    src: publicAsset('/studio-media/thumb/5d3a1630.webp'),
+    fullSrc: publicAsset('/studio-media/full/5d3a1630.webp'),
+    fallbackSrc: publicAsset('/placeholders/hero-ceremony.svg'),
     alt: 'Indian bride beneath crimson embroidered veil — Chitrakala Production',
     caption:
       'Quiet radiance beneath hand-embroidered crimson silk before stepping into the ceremony.',
@@ -616,9 +618,9 @@ export const FEATURED_STORIES_PLACEHOLDERS = [
     category: 'Bridal Portraits',
     subtitle: 'Chapter II · Bridal',
     aspectRatio: '4/5',
-    src: '/studio-media/thumb/dsc-2058.webp',
-    fullSrc: '/studio-media/full/dsc-2058.webp',
-    fallbackSrc: '/placeholders/editorial-bridal.svg',
+    src: publicAsset('/studio-media/thumb/dsc-2058.webp'),
+    fullSrc: publicAsset('/studio-media/full/dsc-2058.webp'),
+    fallbackSrc: publicAsset('/placeholders/editorial-bridal.svg'),
     alt: 'Smiling Indian bride portrait under crimson dupatta — Chitrakala Production',
     caption:
       'Natural warmth and unscripted smiles in the bridal suite.',
@@ -630,9 +632,9 @@ export const FEATURED_STORIES_PLACEHOLDERS = [
     category: 'Groom Portraits',
     subtitle: 'Chapter III · Groom',
     aspectRatio: '4/5',
-    src: '/studio-media/thumb/02.webp',
-    fullSrc: '/studio-media/full/02.webp',
-    fallbackSrc: '/placeholders/studio-craft.svg',
+    src: publicAsset('/studio-media/thumb/02.webp'),
+    fullSrc: publicAsset('/studio-media/full/02.webp'),
+    fallbackSrc: publicAsset('/placeholders/studio-craft.svg'),
     alt: 'Groom portrait in white embroidered sherwani — Chitrakala Production',
     caption:
       'Tailored white chikankari, layered pearls, and calm composure prior to the baraat.',
@@ -644,9 +646,9 @@ export const FEATURED_STORIES_PLACEHOLDERS = [
     category: 'Weddings',
     subtitle: 'Chapter IV · Rituals',
     aspectRatio: '3/2',
-    src: '/studio-media/thumb/dsc-2086.webp',
-    fullSrc: '/studio-media/full/dsc-2086.webp',
-    fallbackSrc: '/placeholders/prewedding-architectural.svg',
+    src: publicAsset('/studio-media/thumb/dsc-2086.webp'),
+    fullSrc: publicAsset('/studio-media/full/dsc-2086.webp'),
+    fallbackSrc: publicAsset('/placeholders/prewedding-architectural.svg'),
     alt: 'Close-up bridal matha-patti portrait — Chitrakala Production',
     caption:
       'A brief pause with closed eyes and heirloom ornaments before vows begin.',

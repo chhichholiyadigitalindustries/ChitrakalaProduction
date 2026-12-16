@@ -1,6 +1,5 @@
-# Replace REPLACE-WITH-PRODUCTION-DOMAIN.example with the confirmed domain before launch.
 User-agent: *
 Allow: /
-Disallow: /admin/
+Disallow: /ChitrakalaProduction/admin/
 
-Sitemap: https://REPLACE-WITH-PRODUCTION-DOMAIN.example/sitemap.xml
+Sitemap: https://chhichholiyadigitalindustries.github.io/ChitrakalaProduction/sitemap.xml

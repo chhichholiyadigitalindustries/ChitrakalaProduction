@@ -1,48 +1,51 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Replace REPLACE-WITH-PRODUCTION-DOMAIN.example with the confirmed production domain before launch. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://REPLACE-WITH-PRODUCTION-DOMAIN.example/</loc>
+    <loc>https://chhichholiyadigitalindustries.github.io/ChitrakalaProduction/</loc>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://REPLACE-WITH-PRODUCTION-DOMAIN.example/about</loc>
+    <loc>https://chhichholiyadigitalindustries.github.io/ChitrakalaProduction/about</loc>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://REPLACE-WITH-PRODUCTION-DOMAIN.example/portfolio</loc>
+    <loc>https://chhichholiyadigitalindustries.github.io/ChitrakalaProduction/portfolio</loc>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://REPLACE-WITH-PRODUCTION-DOMAIN.example/portfolio/sacred-fire-and-vows</loc>
+    <loc>https://chhichholiyadigitalindustries.github.io/ChitrakalaProduction/portfolio/sacred-fire-and-vows</loc>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://REPLACE-WITH-PRODUCTION-DOMAIN.example/portfolio/quiet-mornings-bridal-study</loc>
+    <loc>https://chhichholiyadigitalindustries.github.io/ChitrakalaProduction/portfolio/bridal-quarters-monograph</loc>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://REPLACE-WITH-PRODUCTION-DOMAIN.example/portfolio/golden-hour-and-sandstone</loc>
+    <loc>https://chhichholiyadigitalindustries.github.io/ChitrakalaProduction/portfolio/polki-silk-and-shadow</loc>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://REPLACE-WITH-PRODUCTION-DOMAIN.example/portfolio/henna-and-evening-promises</loc>
+    <loc>https://chhichholiyadigitalindustries.github.io/ChitrakalaProduction/portfolio/sandstone-and-studio-noir</loc>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://REPLACE-WITH-PRODUCTION-DOMAIN.example/portfolio/tailored-in-stillness</loc>
+    <loc>https://chhichholiyadigitalindustries.github.io/ChitrakalaProduction/portfolio/courtyard-ceremony-portraits</loc>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://REPLACE-WITH-PRODUCTION-DOMAIN.example/portfolio/generations-and-blessings</loc>
+    <loc>https://chhichholiyadigitalindustries.github.io/ChitrakalaProduction/portfolio/ivory-sherwani-morning-calm</loc>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://REPLACE-WITH-PRODUCTION-DOMAIN.example/films</loc>
+    <loc>https://chhichholiyadigitalindustries.github.io/ChitrakalaProduction/portfolio/childhood-and-family-light</loc>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://chhichholiyadigitalindustries.github.io/ChitrakalaProduction/films</loc>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://REPLACE-WITH-PRODUCTION-DOMAIN.example/contact</loc>
+    <loc>https://chhichholiyadigitalindustries.github.io/ChitrakalaProduction/contact</loc>
     <priority>0.8</priority>
   </url>
 </urlset>

@@ -1,6 +1,18 @@
 import { STUDIO_INFO } from './studio';
 
 /**
+ * Prefixes local `public/` asset paths with Vite's configured `BASE_URL`
+ * so subpath deployments (e.g. GitHub Pages `/ChitrakalaProduction/`) resolve cleanly.
+ */
+export function publicAsset(rawPath) {
+  if (!rawPath || typeof rawPath !== 'string') return rawPath;
+  if (/^(https?:|blob:|data:)/i.test(rawPath)) return rawPath;
+  const base = (import.meta.env?.BASE_URL || '/').replace(/\/+$/, '');
+  const clean = rawPath.replace(/^\/+/, '');
+  return `${base}/${clean}`;
+}
+
+/**
  * Generates responsive Pexels image URLs with optional WebP format negotiation.
  */
 export function buildPexelsUrl(rawUrl, width, format) {

@@ -1,3 +1,4 @@
+import { publicAsset } from '../config/seo.js';
 import { FEATURED_STORIES_PLACEHOLDERS, WEDDING_ALBUMS } from '../data/placeholderMedia.js';
 import { isSupabaseConfigured, supabase } from '../lib/supabaseClient.js';
 import {
@@ -43,7 +44,7 @@ export async function fetchAlbumImages(albumId) {
       aspectRatio: row.aspect_ratio || '4/5',
       thumbnailSrc: resolved,
       fullSrc: resolved,
-      fallbackSrc: '/placeholders/editorial-bridal.svg',
+      fallbackSrc: publicAsset('/placeholders/editorial-bridal.svg'),
       alt: row.image_alt || row.image_title || 'Chitrakala Production wedding photograph',
       isPlaceholder: false,
     };
@@ -108,7 +109,7 @@ export async function fetchFeaturedGalleryPlates() {
       aspectRatio: row.aspect_ratio || (idx === 0 || idx === 3 ? '3/2' : '4/5'),
       src: resolved,
       fullSrc: resolved,
-      fallbackSrc: '/placeholders/hero-ceremony.svg',
+      fallbackSrc: publicAsset('/placeholders/hero-ceremony.svg'),
       alt: row.image_alt || row.image_title || row.albums?.title || 'Wedding photograph',
       caption: row.image_description || '',
       isPlaceholder: false,

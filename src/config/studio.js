@@ -1,3 +1,5 @@
+const BASE_PATH = (import.meta.env?.BASE_URL || '/').replace(/\/+$/, '');
+
 export const STUDIO_INFO = {
   name: 'CHITRAKALA PRODUCTION',
   displayName: 'Chitrakala Production',
@@ -7,7 +9,7 @@ export const STUDIO_INFO = {
   extendedCategory: 'Wedding Photography & Film Production',
   siteUrl:
     import.meta.env?.VITE_SITE_URL ||
-    'https://REPLACE-WITH-PRODUCTION-DOMAIN.example',
+    'https://chhichholiyadigitalindustries.github.io/ChitrakalaProduction',
   location: {
     street: 'Paras Wali Gali',
     city: 'Charkhi Dadri',
@@ -36,7 +38,7 @@ export const STUDIO_INFO = {
       'https://www.google.com/maps/search/?api=1&query=Chitrakala+Production+Paras+Wali+Gali+Charkhi+Dadri+Haryana+127306',
     referenceWebsite: 'https://chitrakala-production.grexa.site/',
   },
-  socialPreviewImage: '/studio-media/full/5d3a1630.webp',
+  socialPreviewImage: `${BASE_PATH}/studio-media/full/5d3a1630.webp`,
   services: [
     {
       id: 'wedding-photography',

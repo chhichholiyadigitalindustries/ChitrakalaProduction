@@ -1,3 +1,4 @@
+import { publicAsset } from '../config/seo.js';
 import {
   getSupabasePublicConfig,
   isSupabaseConfigured,
@@ -144,12 +145,11 @@ export function resolveStorageImageUrl(
   if (!rawValue || typeof rawValue !== 'string') return null;
   const trimmed = rawValue.trim();
   if (!trimmed) return null;
-  if (
-    /^https?:\/\//i.test(trimmed) ||
-    trimmed.startsWith('blob:') ||
-    trimmed.startsWith('/')
-  ) {
+  if (/^https?:\/\//i.test(trimmed) || trimmed.startsWith('blob:')) {
     return trimmed;
+  }
+  if (trimmed.startsWith('/')) {
+    return publicAsset(trimmed);
   }
   return getPublicStorageUrl(bucket, trimmed) || trimmed;
 }

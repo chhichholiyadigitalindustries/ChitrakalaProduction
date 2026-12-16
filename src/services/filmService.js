@@ -1,3 +1,4 @@
+import { publicAsset } from '../config/seo.js';
 import { FILM_PLACEHOLDERS } from '../data/placeholderMedia.js';
 import { isSupabaseConfigured, supabase } from '../lib/supabaseClient.js';
 
@@ -11,9 +12,9 @@ function mapDbFilmRow(row) {
     coupleNames: row.couple_names || null,
     duration: 'Studio Film',
     format: 'HD / 4K Stream',
-    thumbnailSrc: row.thumbnail_url || '/placeholders/film-frame-aerial.svg',
-    posterSrc: row.thumbnail_url || '/placeholders/film-frame-aerial.svg',
-    fallbackPoster: '/placeholders/film-frame-aerial.svg',
+    thumbnailSrc: row.thumbnail_url || publicAsset('/placeholders/film-frame-aerial.svg'),
+    posterSrc: row.thumbnail_url || publicAsset('/placeholders/film-frame-aerial.svg'),
+    fallbackPoster: publicAsset('/placeholders/film-frame-aerial.svg'),
     posterAlt: `${row.title} — ${row.category}`,
     videoUrl: row.video_url,
     description: row.description || '',
