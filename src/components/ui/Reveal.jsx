@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useSiteContent } from '../../context/SiteContentContext.jsx';
 
 const VARIANT_CLASS = {
   up: '',
@@ -14,13 +15,16 @@ export default function Reveal({
   variant = 'up',
 }) {
   const ref = useRef(null);
-  const [visible, setVisible] = useState(false);
+  const { cms } = useSiteContent();
+  const animEnabled = cms?.animations?.enabled !== false;
+  const [visible, setVisible] = useState(!animEnabled);
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return undefined;
 
     if (
+      !animEnabled ||
       typeof window === 'undefined' ||
       typeof IntersectionObserver === 'undefined' ||
       window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -43,7 +47,7 @@ export default function Reveal({
 
     observer.observe(el);
     return () => observer.disconnect();
-  }, []);
+  }, [animEnabled]);
 
   const variantClass = VARIANT_CLASS[variant] || '';
 

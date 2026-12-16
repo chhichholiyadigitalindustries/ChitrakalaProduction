@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { FILM_CATEGORIES } from '../data/placeholderMedia';
+import { useSiteContent } from '../context/SiteContentContext.jsx';
 import { getCachedQuery } from '../lib/queryCache';
 import { fetchPublishedFilms } from '../services/filmService';
 import FilmPreviewFrame from '../components/media/FilmPreviewFrame';
@@ -18,6 +19,8 @@ const DISPLAY_GROUPS = [
 ];
 
 export default function FilmsPage() {
+  const { cms } = useSiteContent();
+  const hero = cms?.filmsHero || {};
   const [selectedCategory, setSelectedCategory] = useState('All Films');
   const [films, setFilms] = useState([]);
   const [source, setSource] = useState('placeholder-preview');
@@ -73,6 +76,7 @@ export default function FilmsPage() {
   return (
     <>
       <PageMeta
+        pageKey="films"
         title="Cinematic Wedding Films & Videography"
         description="Watch cinematic wedding films, wedding highlights, pre-wedding films, and wedding videography previews by Chitrakala Production in Charkhi Dadri, Haryana."
       />
@@ -80,16 +84,14 @@ export default function FilmsPage() {
       <section className="page-hero surface-obsidian">
         <div className="container">
           <div className="page-hero__inner">
-            <span className="eyebrow">Chapter III · Films</span>
+            <span className="eyebrow">{hero.eyebrow || 'Chapter III · Films'}</span>
             <h1 className="heading-hero">
-              Stories told in{' '}
-              <span className="italic-accent">sound &amp; pace.</span>
+              {hero.title || 'Stories told in'}{' '}
+              {hero.italicWord && (
+                <span className="italic-accent">{hero.italicWord}</span>
+              )}
             </h1>
-            <p className="lead">
-              Select a film discipline below to watch our screening room reels.
-              Videos stream only when opened, with keyboard play/pause and
-              fullscreen support.
-            </p>
+            <p className="lead">{hero.description}</p>
           </div>
         </div>
       </section>

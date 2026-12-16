@@ -18,6 +18,12 @@ const ResetPasswordPage = lazy(() =>
 const AdminOverviewPage = lazy(() =>
   import('../../pages/admin/AdminOverviewPage.jsx')
 );
+const AdminHomeEditorPage = lazy(() =>
+  import('../../pages/admin/AdminHomeEditorPage.jsx')
+);
+const AdminAboutEditorPage = lazy(() =>
+  import('../../pages/admin/AdminAboutEditorPage.jsx')
+);
 const AdminAlbumsPage = lazy(() =>
   import('../../pages/admin/AdminAlbumsPage.jsx')
 );
@@ -26,6 +32,12 @@ const AdminGalleryPage = lazy(() =>
 );
 const AdminFilmsPage = lazy(() =>
   import('../../pages/admin/AdminFilmsPage.jsx')
+);
+const AdminServicesPage = lazy(() =>
+  import('../../pages/admin/AdminServicesPage.jsx')
+);
+const AdminContactEditorPage = lazy(() =>
+  import('../../pages/admin/AdminContactEditorPage.jsx')
 );
 const AdminCategoriesPage = lazy(() =>
   import('../../pages/admin/AdminCategoriesPage.jsx')
@@ -73,9 +85,13 @@ export default function AdminRoutesShell() {
               />
               <Route path="dashboard" element={<AdminLayout />}>
                 <Route index element={<AdminOverviewPage />} />
+                <Route path="home" element={<AdminHomeEditorPage />} />
+                <Route path="about" element={<AdminAboutEditorPage />} />
                 <Route path="albums" element={<AdminAlbumsPage />} />
                 <Route path="gallery" element={<AdminGalleryPage />} />
                 <Route path="films" element={<AdminFilmsPage />} />
+                <Route path="services" element={<AdminServicesPage />} />
+                <Route path="contact" element={<AdminContactEditorPage />} />
                 <Route path="categories" element={<AdminCategoriesPage />} />
                 <Route path="content" element={<AdminContentPage />} />
                 <Route path="enquiries" element={<AdminEnquiriesPage />} />

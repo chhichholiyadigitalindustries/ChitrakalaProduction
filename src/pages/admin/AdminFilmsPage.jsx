@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { FILM_CATEGORIES } from '../../data/placeholderMedia.js';
+import { clearPublicQueryCache } from '../../lib/queryCache.js';
 import { listAdminAlbums } from '../../services/admin/adminAlbumService.js';
 import { listAdminCategories } from '../../services/admin/adminCategoryService.js';
 import { slugify } from '../../services/admin/adminDashboardService.js';
@@ -10,6 +11,11 @@ import {
   toggleFilmPublished,
   updateAdminFilm,
 } from '../../services/admin/adminFilmService.js';
+import {
+  STORAGE_BUCKETS,
+  uploadMediaFile,
+} from '../../services/storageService.js';
+import CmsImageField from '../../components/admin/CmsImageField.jsx';
 import ConfirmDialog from '../../components/admin/ConfirmDialog.jsx';
 import { useToast } from '../../components/admin/ToastContext.jsx';
 import PageMeta from '../../components/ui/PageMeta.jsx';
@@ -48,6 +54,36 @@ export default function AdminFilmsPage() {
   const [previewFilm, setPreviewFilm] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const videoInputRef = useRef(null);
+  const [videoUploading, setVideoUploading] = useState(false);
+  const [videoProgress, setVideoProgress] = useState(0);
+
+  const handleVideoFileUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setVideoUploading(true);
+    setVideoProgress(0);
+    const res = await uploadMediaFile({
+      bucket: STORAGE_BUCKETS.WEDDING_VIDEOS,
+      folder: form.slug || 'films',
+      file,
+      onProgress: (pct) => setVideoProgress(pct),
+    });
+    setVideoUploading(false);
+    if (videoInputRef.current) videoInputRef.current.value = '';
+
+    if (!res.ok) {
+      pushToast({ title: 'Video Upload Failed', message: res.error, type: 'error' });
+      return;
+    }
+
+    setForm((p) => ({
+      ...p,
+      video_url: res.publicUrl,
+      video_storage_path: res.path,
+    }));
+    pushToast({ title: 'Video Uploaded', message: 'MP4/MOV saved to Supabase Storage.' });
+  };
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -110,6 +146,7 @@ export default function AdminFilmsPage() {
       return;
     }
 
+    clearPublicQueryCache('films:');
     pushToast({
       title: editingId ? 'Film Updated' : 'Film Added',
       message: `"${res.data.title}" saved.`,
@@ -124,6 +161,7 @@ export default function AdminFilmsPage() {
       pushToast({ title: 'Error', message: res.error, type: 'error' });
       return;
     }
+    clearPublicQueryCache('films:');
     pushToast({
       title: !film.is_published ? 'Film Published' : 'Moved to Draft',
       message: film.title,
@@ -401,15 +439,16 @@ export default function AdminFilmsPage() {
                 </div>
               </div>
 
-              <div className="form-row-two">
-                <div className="field">
-                  <label className="field__label" htmlFor="film-video">
-                    Video Stream URL *
-                  </label>
+              <div className="field">
+                <label className="field__label" htmlFor="film-video">
+                  Video Stream URL or Upload MP4/MOV *
+                </label>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.55rem' }}>
                   <input
                     id="film-video"
                     type="url"
                     className="field__control"
+                    style={{ flex: '1 1 260px' }}
                     value={form.video_url}
                     onChange={(e) =>
                       setForm((p) => ({ ...p, video_url: e.target.value }))
@@ -417,24 +456,32 @@ export default function AdminFilmsPage() {
                     placeholder="https://..."
                     required
                   />
-                </div>
-
-                <div className="field">
-                  <label className="field__label" htmlFor="film-thumb">
-                    Thumbnail URL
-                  </label>
                   <input
-                    id="film-thumb"
-                    type="url"
-                    className="field__control"
-                    value={form.thumbnail_url}
-                    onChange={(e) =>
-                      setForm((p) => ({ ...p, thumbnail_url: e.target.value }))
-                    }
-                    placeholder="https://..."
+                    ref={videoInputRef}
+                    type="file"
+                    accept="video/mp4,video/quicktime"
+                    onChange={handleVideoFileUpload}
+                    style={{ display: 'none' }}
                   />
+                  <button
+                    type="button"
+                    className="admin-btn-sm"
+                    disabled={videoUploading}
+                    onClick={() => videoInputRef.current?.click()}
+                  >
+                    {videoUploading ? `Uploading ${videoProgress}%` : 'Upload Video'}
+                  </button>
                 </div>
               </div>
+
+              <CmsImageField
+                id="film-thumb"
+                label="Film Thumbnail Cover"
+                value={form.thumbnail_url}
+                onChange={(val) => setForm((p) => ({ ...p, thumbnail_url: val }))}
+                bucket={STORAGE_BUCKETS.FILM_THUMBNAILS}
+                folder={form.slug || 'thumbnails'}
+              />
 
               <div className="field">
                 <label className="field__label" htmlFor="film-desc">

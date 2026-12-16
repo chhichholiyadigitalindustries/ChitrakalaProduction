@@ -1479,6 +1479,23 @@
   background-color: #000;
 }
 
+:root[data-anim-enabled='false'] .hero__line,
+:root[data-anim-enabled='false'] .hero__eyebrow-in,
+:root[data-anim-enabled='false'] .hero__tagline-in,
+:root[data-anim-enabled='false'] .hero__aside-in,
+:root[data-anim-enabled='false'] .hero__scroll-in,
+:root[data-anim-enabled='false'] .page-hero__inner > .eyebrow,
+:root[data-anim-enabled='false'] .page-hero__inner > .heading-hero,
+:root[data-anim-enabled='false'] .page-hero__inner > .lead,
+:root[data-anim-enabled='false'] .albums-editorial-grid,
+:root[data-anim-enabled='false'] .modal-backdrop,
+:root[data-anim-enabled='false'] .modal-panel,
+:root[data-anim-enabled='false'] .hero__scroll-drop {
+  animation: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hero__media img,
   .hero__line,

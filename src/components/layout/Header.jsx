@@ -1,13 +1,15 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
+import { normalizeTelHref } from '../../config/cmsDefaults.js';
 import { ROUTES } from '../../config/routes';
-import { STUDIO_INFO } from '../../config/studio';
+import { useSiteContent } from '../../context/SiteContentContext.jsx';
 import BrandMark from '../ui/BrandMark';
 
 export default function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const { pathname } = useLocation();
+  const { cms } = useSiteContent();
 
   useEffect(() => {
     const onScroll = () => {
@@ -38,6 +40,14 @@ export default function Header() {
     };
   }, [menuOpen]);
 
+  if (cms?.layout?.showHeader === false) {
+    return null;
+  }
+
+  const showCta = cms?.layout?.showHeaderCta !== false;
+  const ctaLabel = cms?.layout?.headerCtaLabel || 'Enquire Now';
+  const contact = cms?.contact || {};
+
   return (
     <header className={`site-header ${scrolled ? 'site-header--scrolled' : ''}`}>
       <div className="container site-header__inner">
@@ -59,9 +69,11 @@ export default function Header() {
         </nav>
 
         <div className="header-actions">
-          <Link to="/contact" className="header-cta">
-            Enquire Now
-          </Link>
+          {showCta && (
+            <Link to="/contact" className="header-cta">
+              {ctaLabel}
+            </Link>
+          )}
 
           <button
             type="button"
@@ -100,11 +112,9 @@ export default function Header() {
         </nav>
 
         <div className="nav-drawer__meta">
-          <span className="eyebrow">{STUDIO_INFO.location.city}</span>
-          <span>{STUDIO_INFO.location.fullAddress}</span>
-          <a href={STUDIO_INFO.contact.phoneHref}>
-            {STUDIO_INFO.contact.phoneDisplay}
-          </a>
+          <span className="eyebrow">{contact.city || 'Charkhi Dadri'}</span>
+          <span>{contact.address}</span>
+          <a href={normalizeTelHref(contact.phone)}>{contact.phone}</a>
         </div>
       </div>
     </header>

@@ -7,13 +7,15 @@ import BrandMark, { MonogramCP } from '../ui/BrandMark.jsx';
 
 const SIDEBAR_ITEMS = [
   { path: '/admin/dashboard', label: 'Overview', code: '01', end: true },
-  { path: '/admin/dashboard/albums', label: 'Wedding Albums', code: '02' },
-  { path: '/admin/dashboard/gallery', label: 'Photo Gallery', code: '03' },
-  { path: '/admin/dashboard/films', label: 'Wedding Films', code: '04' },
-  { path: '/admin/dashboard/categories', label: 'Categories', code: '05' },
-  { path: '/admin/dashboard/content', label: 'Website Content', code: '06' },
-  { path: '/admin/dashboard/enquiries', label: 'Enquiries', code: '07' },
-  { path: '/admin/dashboard/settings', label: 'Settings', code: '08' },
+  { path: '/admin/dashboard/home', label: 'Home Editor', code: '02' },
+  { path: '/admin/dashboard/about', label: 'About Editor', code: '03' },
+  { path: '/admin/dashboard/albums', label: 'Wedding Albums', code: '04' },
+  { path: '/admin/dashboard/gallery', label: 'Photo Gallery', code: '05' },
+  { path: '/admin/dashboard/films', label: 'Films & Videos', code: '06' },
+  { path: '/admin/dashboard/services', label: 'Services', code: '07' },
+  { path: '/admin/dashboard/contact', label: 'Contact Info', code: '08' },
+  { path: '/admin/dashboard/settings', label: 'Website & SEO', code: '09' },
+  { path: '/admin/dashboard/enquiries', label: 'Enquiries', code: '10' },
 ];
 
 export default function AdminLayout() {
@@ -125,7 +127,7 @@ export default function AdminLayout() {
               className="admin-nav__link"
               onClick={() => setConfirmLogout(true)}
             >
-              <span className="admin-nav__code">09</span>
+              <span className="admin-nav__code">11</span>
               <span className="admin-nav__label">Logout</span>
             </button>
           </nav>

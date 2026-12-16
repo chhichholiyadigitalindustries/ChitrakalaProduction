@@ -1,13 +1,27 @@
 import { useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import {
+  normalizeTelHref,
+  normalizeWhatsappHref,
+} from '../../config/cmsDefaults.js';
 import { ROUTES } from '../../config/routes';
 import { STUDIO_INFO } from '../../config/studio';
+import { useSiteContent } from '../../context/SiteContentContext.jsx';
 import BrandMark, { MonogramCP } from '../ui/BrandMark';
 
 export default function Footer() {
   const year = new Date().getFullYear();
   const navigate = useNavigate();
   const holdTimerRef = useRef(null);
+  const { cms } = useSiteContent();
+
+  if (cms?.layout?.showFooter === false) {
+    return null;
+  }
+
+  const branding = cms?.branding || {};
+  const contact = cms?.contact || {};
+  const showOfferings = cms?.layout?.showFooterOfferings !== false;
 
   const openHiddenAdmin = () => {
     if (holdTimerRef.current) {
@@ -44,12 +58,10 @@ export default function Footer() {
                 color: 'var(--accent-champagne)',
               }}
             >
-              “{STUDIO_INFO.tagline}”
+              “{branding.tagline || STUDIO_INFO.tagline}”
             </p>
             <p className="footer-brand__desc">
-              Wedding photography and cinematography from{' '}
-              {STUDIO_INFO.location.city}, {STUDIO_INFO.location.state} —
-              shaped around honest feeling, detail, and quiet grace.
+              {branding.footerDescription}
             </p>
           </div>
 
@@ -66,40 +78,50 @@ export default function Footer() {
             </ul>
           </div>
 
-          <div>
-            <h3 className="footer-col__label">Offerings</h3>
-            <ul className="footer-list">
-              {STUDIO_INFO.services.slice(0, 6).map((service) => (
-                <li key={service.id}>
-                  <Link to="/portfolio" className="footer-link">
-                    {service.title}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+          {showOfferings && (
+            <div>
+              <h3 className="footer-col__label">Offerings</h3>
+              <ul className="footer-list">
+                {STUDIO_INFO.services.slice(0, 6).map((service) => (
+                  <li key={service.id}>
+                    <Link to="/portfolio" className="footer-link">
+                      {service.title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           <div>
             <h3 className="footer-col__label">Studio</h3>
             <address className="footer-address">
-              <span>{STUDIO_INFO.location.fullAddress}</span>
+              <span>{contact.address || STUDIO_INFO.location.fullAddress}</span>
+              {contact.openingHours && <span>{contact.openingHours}</span>}
+              {contact.mapsUrl && (
+                <a
+                  href={contact.mapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="footer-link"
+                >
+                  Google Maps Directions ↗
+                </a>
+              )}
               <a
-                href={STUDIO_INFO.contact.googleMapsHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="footer-link"
-              >
-                Google Maps Directions ↗
-              </a>
-              <a
-                href={STUDIO_INFO.contact.phoneHref}
+                href={normalizeTelHref(contact.phone)}
                 className="footer-link"
                 style={{ color: 'var(--text-ivory)' }}
               >
-                {STUDIO_INFO.contact.phoneDisplay}
+                {contact.phone || STUDIO_INFO.contact.phoneDisplay}
               </a>
+              {contact.email && (
+                <a href={`mailto:${contact.email}`} className="footer-link">
+                  {contact.email}
+                </a>
+              )}
               <a
-                href={STUDIO_INFO.contact.whatsappHref}
+                href={normalizeWhatsappHref(contact.whatsappNumber)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="footer-link"
@@ -107,14 +129,36 @@ export default function Footer() {
               >
                 WhatsApp Studio ↗
               </a>
-              <a
-                href={STUDIO_INFO.contact.referenceWebsite}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="footer-link"
-              >
-                Official Reference Profile ↗
-              </a>
+              {contact.instagram && (
+                <a
+                  href={contact.instagram}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="footer-link"
+                >
+                  Instagram ↗
+                </a>
+              )}
+              {contact.youtube && (
+                <a
+                  href={contact.youtube}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="footer-link"
+                >
+                  YouTube ↗
+                </a>
+              )}
+              {contact.referenceWebsite && (
+                <a
+                  href={contact.referenceWebsite}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="footer-link"
+                >
+                  Official Reference Profile ↗
+                </a>
+              )}
             </address>
           </div>
         </div>
@@ -135,11 +179,13 @@ export default function Footer() {
           >
             <MonogramCP size={20} />
             <span>
-              © {year} {STUDIO_INFO.displayName}
+              {branding.copyrightText?.trim() ||
+                `© ${year} ${branding.displayName || STUDIO_INFO.displayName}`}
             </span>
           </span>
           <span>
-            {STUDIO_INFO.location.city} · {STUDIO_INFO.location.state}
+            {contact.city || STUDIO_INFO.location.city} ·{' '}
+            {contact.state || STUDIO_INFO.location.state}
           </span>
         </div>
       </div>

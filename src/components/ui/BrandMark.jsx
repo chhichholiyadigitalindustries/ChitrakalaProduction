@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useSiteContent } from '../../context/SiteContentContext.jsx';
 
 export function MonogramCP({ size = 28, className = '' }) {
   return (
@@ -49,6 +50,7 @@ export function MonogramCP({ size = 28, className = '' }) {
 
 export default function BrandMark({ showMonogram = false, asLink = true }) {
   const navigate = useNavigate();
+  const { cms } = useSiteContent();
   const tapStateRef = useRef({ count: 0, timer: null });
 
   const handleHiddenAdminTap = (e) => {
@@ -71,13 +73,32 @@ export default function BrandMark({ showMonogram = false, asLink = true }) {
     }, 900);
   };
 
+  const branding = cms?.branding || {};
+  const logoUrl = branding.logoUrl?.trim();
+
   const content = (
     <span className="brand-signature">
-      {showMonogram && <MonogramCP size={30} className="brand-signature__monogram" />}
-      <span className="brand-mark">
-        <span className="brand-mark__title">CHITRAKALA</span>
-        <span className="brand-mark__sub">PRODUCTION</span>
-      </span>
+      {logoUrl ? (
+        <img
+          src={logoUrl}
+          alt={branding.displayName || 'Chitrakala Production'}
+          className="brand-logo-img"
+        />
+      ) : (
+        <>
+          {showMonogram && (
+            <MonogramCP size={30} className="brand-signature__monogram" />
+          )}
+          <span className="brand-mark">
+            <span className="brand-mark__title">
+              {branding.brandTitle || 'CHITRAKALA'}
+            </span>
+            <span className="brand-mark__sub">
+              {branding.brandSub || 'PRODUCTION'}
+            </span>
+          </span>
+        </>
+      )}
     </span>
   );
 

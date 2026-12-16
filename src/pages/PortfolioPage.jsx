@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { WEDDING_CATEGORIES } from '../data/placeholderMedia';
+import { useSiteContent } from '../context/SiteContentContext.jsx';
 import { getCachedQuery } from '../lib/queryCache';
 import {
   fetchPublicAlbumCategories,
@@ -22,6 +23,8 @@ const ASYMMETRIC_SLOTS = [
 ];
 
 export default function PortfolioPage() {
+  const { cms } = useSiteContent();
+  const hero = cms?.portfolioHero || {};
   const [categories, setCategories] = useState(WEDDING_CATEGORIES);
   const [selectedCategory, setSelectedCategory] = useState('All Stories');
   const [albums, setAlbums] = useState([]);
@@ -96,6 +99,7 @@ export default function PortfolioPage() {
   return (
     <>
       <PageMeta
+        pageKey="portfolio"
         title="Weddings & Bridal Photography Portfolio"
         description="Explore wedding photography, pre-wedding photography, engagement, bridal photography, groom portraits, and family galleries by Chitrakala Production in Charkhi Dadri, Haryana."
       />
@@ -103,15 +107,14 @@ export default function PortfolioPage() {
       <section className="page-hero surface-obsidian">
         <div className="container">
           <div className="page-hero__inner">
-            <span className="eyebrow">Chapter II · Weddings</span>
+            <span className="eyebrow">{hero.eyebrow || 'Chapter II · Weddings'}</span>
             <h1 className="heading-hero">
-              Editorial <span className="italic-accent">monographs.</span>
+              {hero.title || 'Editorial'}{' '}
+              {hero.italicWord && (
+                <span className="italic-accent">{hero.italicWord}</span>
+              )}
             </h1>
-            <p className="lead">
-              Each story opens as a complete visual chapter. Filter by category
-              below, step into an album for its full sequence, or inspect plates
-              full-screen.
-            </p>
+            <p className="lead">{hero.description}</p>
           </div>
         </div>
       </section>

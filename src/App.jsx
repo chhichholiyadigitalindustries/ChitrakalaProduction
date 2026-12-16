@@ -1,6 +1,7 @@
 import { Suspense, lazy } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import Layout from './components/layout/Layout.jsx';
+import { SiteContentProvider } from './context/SiteContentContext.jsx';
 import HomePage from './pages/HomePage.jsx';
 
 const AboutPage = lazy(() => import('./pages/AboutPage.jsx'));
@@ -36,23 +37,25 @@ const routerBase =
 export default function App() {
   return (
     <BrowserRouter basename={routerBase}>
-      <Suspense fallback={<RouteFallback />}>
-        <Routes>
-          {/* Public Studio Routes */}
-          <Route element={<Layout />}>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/about" element={<AboutPage />} />
-            <Route path="/portfolio" element={<PortfolioPage />} />
-            <Route path="/portfolio/:slug" element={<AlbumDetailPage />} />
-            <Route path="/films" element={<FilmsPage />} />
-            <Route path="/contact" element={<ContactPage />} />
-            <Route path="*" element={<NotFoundPage />} />
-          </Route>
+      <SiteContentProvider>
+        <Suspense fallback={<RouteFallback />}>
+          <Routes>
+            {/* Public Studio Routes */}
+            <Route element={<Layout />}>
+              <Route path="/" element={<HomePage />} />
+              <Route path="/about" element={<AboutPage />} />
+              <Route path="/portfolio" element={<PortfolioPage />} />
+              <Route path="/portfolio/:slug" element={<AlbumDetailPage />} />
+              <Route path="/films" element={<FilmsPage />} />
+              <Route path="/contact" element={<ContactPage />} />
+              <Route path="*" element={<NotFoundPage />} />
+            </Route>
 
-          {/* Lazy Admin & Authentication Sub-App */}
-          <Route path="/admin/*" element={<AdminRoutesShell />} />
-        </Routes>
-      </Suspense>
+            {/* Lazy Admin & Authentication Sub-App */}
+            <Route path="/admin/*" element={<AdminRoutesShell />} />
+          </Routes>
+        </Suspense>
+      </SiteContentProvider>
     </BrowserRouter>
   );
 }

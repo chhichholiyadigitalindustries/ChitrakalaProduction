@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { buildStructuredData } from '../../config/seo';
 import { STUDIO_INFO } from '../../config/studio';
+import { useSiteContent } from '../../context/SiteContentContext.jsx';
 
 function upsertMeta(attrName, attrValue, content) {
   if (!content) return;
@@ -26,41 +27,52 @@ function upsertLink(rel, href) {
 }
 
 export default function PageMeta({
+  pageKey,
   title,
   description,
   robots = 'index, follow',
   breadcrumbs,
-  ogImage = STUDIO_INFO.socialPreviewImage,
+  ogImage,
 }) {
   const { pathname } = useLocation();
+  const { cms } = useSiteContent();
+
+  const seoOverride = pageKey ? cms?.seo?.pages?.[pageKey] : null;
+  const effectiveTitle = seoOverride?.title?.trim() || title;
+  const effectiveDesc = seoOverride?.description?.trim() || description;
+  const effectiveOgImage =
+    ogImage || cms?.seo?.ogImageUrl?.trim() || STUDIO_INFO.socialPreviewImage;
+  const siteDisplayName =
+    cms?.branding?.displayName?.trim() || STUDIO_INFO.displayName;
+  const siteTagline = cms?.branding?.tagline?.trim() || STUDIO_INFO.tagline;
 
   useEffect(() => {
-    const fullTitle = title
-      ? `${title} | ${STUDIO_INFO.displayName}`
-      : `${STUDIO_INFO.displayName} — ${STUDIO_INFO.tagline}`;
+    const fullTitle = effectiveTitle
+      ? `${effectiveTitle} | ${siteDisplayName}`
+      : `${siteDisplayName} — ${siteTagline}`;
     document.title = fullTitle;
 
     const baseUrl = STUDIO_INFO.siteUrl.replace(/\/$/, '');
     const canonicalUrl = `${baseUrl}${pathname === '/' ? '/' : pathname}`;
 
-    upsertMeta('name', 'description', description);
+    upsertMeta('name', 'description', effectiveDesc);
     upsertMeta('name', 'robots', robots);
     upsertLink('canonical', canonicalUrl);
 
     // Open Graph
     upsertMeta('property', 'og:type', 'website');
-    upsertMeta('property', 'og:site_name', STUDIO_INFO.displayName);
+    upsertMeta('property', 'og:site_name', siteDisplayName);
     upsertMeta('property', 'og:locale', 'en_IN');
     upsertMeta('property', 'og:title', fullTitle);
-    upsertMeta('property', 'og:description', description);
+    upsertMeta('property', 'og:description', effectiveDesc);
     upsertMeta('property', 'og:url', canonicalUrl);
-    upsertMeta('property', 'og:image', ogImage);
+    upsertMeta('property', 'og:image', effectiveOgImage);
 
     // Twitter
     upsertMeta('name', 'twitter:card', 'summary_large_image');
     upsertMeta('name', 'twitter:title', fullTitle);
-    upsertMeta('name', 'twitter:description', description);
-    upsertMeta('name', 'twitter:image', ogImage);
+    upsertMeta('name', 'twitter:description', effectiveDesc);
+    upsertMeta('name', 'twitter:image', effectiveOgImage);
 
     // JSON-LD Structured Data
     const defaultCrumbs =
@@ -69,7 +81,7 @@ export default function PageMeta({
         ? [{ name: 'Home', path: '/' }]
         : [
             { name: 'Home', path: '/' },
-            { name: title || 'Page', path: pathname },
+            { name: effectiveTitle || 'Page', path: pathname },
           ]);
 
     const schema = buildStructuredData({
@@ -85,7 +97,16 @@ export default function PageMeta({
       document.head.appendChild(script);
     }
     script.textContent = JSON.stringify(schema);
-  }, [title, description, robots, breadcrumbs, ogImage, pathname]);
+  }, [
+    effectiveTitle,
+    effectiveDesc,
+    effectiveOgImage,
+    siteDisplayName,
+    siteTagline,
+    robots,
+    breadcrumbs,
+    pathname,
+  ]);
 
   return null;
 }

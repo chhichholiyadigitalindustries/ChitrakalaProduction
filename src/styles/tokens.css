@@ -42,11 +42,21 @@
   --section-py: clamp(4.75rem, 9.5vw, 9rem);
   --header-height: 82px;
 
-  /* Motion */
+  /* Motion (scaled dynamically by Admin Animation Settings) */
+  --anim-speed-scale: 1;
+  --anim-dist: 18px;
   --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-silk: cubic-bezier(0.16, 1, 0.3, 1);
-  --duration-fast: 240ms;
-  --duration-base: 520ms;
-  --duration-slow: 820ms;
-  --duration-cinematic: 1150ms;
+  --duration-fast: calc(240ms * var(--anim-speed-scale));
+  --duration-base: calc(520ms * var(--anim-speed-scale));
+  --duration-slow: calc(820ms * var(--anim-speed-scale));
+  --duration-cinematic: calc(1150ms * var(--anim-speed-scale));
+}
+
+:root[data-anim-intensity='subtle'] {
+  --anim-dist: 10px;
+}
+
+:root[data-anim-intensity='cinematic'] {
+  --anim-dist: 24px;
 }

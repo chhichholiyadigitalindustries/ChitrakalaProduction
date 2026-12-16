@@ -1,5 +1,10 @@
 import { useRef, useState } from 'react';
+import {
+  normalizeTelHref,
+  normalizeWhatsappHref,
+} from '../config/cmsDefaults.js';
 import { STUDIO_INFO } from '../config/studio';
+import { useSiteContent } from '../context/SiteContentContext.jsx';
 import { submitEnquiry } from '../services/enquiryService';
 import PageMeta from '../components/ui/PageMeta';
 import Reveal from '../components/ui/Reveal';
@@ -27,6 +32,9 @@ const INITIAL_FORM = {
 };
 
 export default function ContactPage() {
+  const { cms } = useSiteContent();
+  const contact = cms?.contact || {};
+  const branding = cms?.branding || {};
   const formStartedAtRef = useRef(Date.now());
   const [form, setForm] = useState(INITIAL_FORM);
   const [errors, setErrors] = useState({});
@@ -78,6 +86,7 @@ export default function ContactPage() {
   return (
     <>
       <PageMeta
+        pageKey="contact"
         title="Contact & Booking — Wedding Photographer in Charkhi Dadri"
         description="Contact Chitrakala Production at Paras Wali Gali, Charkhi Dadri, Haryana 127306 or call +91 9812362098 for wedding photography and cinematography across Bhiwani, Rohtak, Hisar, Jhajjar, and Delhi NCR."
       />
@@ -85,16 +94,16 @@ export default function ContactPage() {
       <section className="page-hero surface-obsidian">
         <div className="container">
           <div className="page-hero__inner">
-            <span className="eyebrow">Chapter IV · Contact</span>
+            <span className="eyebrow">
+              {contact.heroEyebrow || 'Chapter IV · Contact'}
+            </span>
             <h1 className="heading-hero">
-              Begin with a quiet{' '}
-              <span className="italic-accent">conversation.</span>
+              {contact.heroTitle || 'Begin with a quiet'}{' '}
+              {contact.heroItalic && (
+                <span className="italic-accent">{contact.heroItalic}</span>
+              )}
             </h1>
-            <p className="lead">
-              Available for celebrations across Charkhi Dadri, Bhiwani, Rohtak,
-              Hisar, Jhajjar, Haryana, and Delhi NCR. Write to us below, call
-              directly, or visit our wedding photography studio.
-            </p>
+            <p className="lead">{contact.heroDescription}</p>
           </div>
         </div>
       </section>
@@ -107,7 +116,7 @@ export default function ContactPage() {
                 <div>
                   <span className="eyebrow">Studio Details</span>
                   <h2 className="heading-lg" style={{ marginTop: '0.85rem' }}>
-                    {STUDIO_INFO.name}
+                    {branding.displayName?.toUpperCase() || STUDIO_INFO.name}
                   </h2>
                   <p className="body-copy" style={{ marginTop: '0.55rem' }}>
                     {STUDIO_INFO.extendedCategory}
@@ -117,29 +126,45 @@ export default function ContactPage() {
                 <div className="contact-block">
                   <span className="contact-block__label">Studio Address</span>
                   <p className="body-copy" style={{ color: 'var(--text-ivory)' }}>
-                    {STUDIO_INFO.location.fullAddress}
+                    {contact.address || STUDIO_INFO.location.fullAddress}
                   </p>
-                  <div style={{ marginTop: '0.35rem' }}>
-                    <a
-                      href={STUDIO_INFO.contact.googleMapsHref}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="link-editorial"
-                    >
-                      Get Directions on Google Maps ↗
-                    </a>
-                  </div>
+                  {contact.openingHours && (
+                    <p className="body-copy" style={{ fontSize: '0.88rem' }}>
+                      Hours: {contact.openingHours}
+                    </p>
+                  )}
+                  {contact.mapsUrl && (
+                    <div style={{ marginTop: '0.35rem' }}>
+                      <a
+                        href={contact.mapsUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="link-editorial"
+                      >
+                        Get Directions on Google Maps ↗
+                      </a>
+                    </div>
+                  )}
                 </div>
 
                 <div className="contact-block">
                   <span className="contact-block__label">Telephone</span>
                   <a
-                    href={STUDIO_INFO.contact.phoneHref}
+                    href={normalizeTelHref(contact.phone)}
                     className="heading-md"
                     style={{ color: 'var(--text-ivory)' }}
                   >
-                    {STUDIO_INFO.contact.phoneDisplay}
+                    {contact.phone || STUDIO_INFO.contact.phoneDisplay}
                   </a>
+                  {contact.email && (
+                    <a
+                      href={`mailto:${contact.email}`}
+                      className="body-copy"
+                      style={{ color: 'var(--accent-champagne)' }}
+                    >
+                      {contact.email}
+                    </a>
+                  )}
                   <p className="body-copy" style={{ fontSize: '0.88rem' }}>
                     For date availability, coverage discussions, and studio
                     visits.
@@ -150,7 +175,7 @@ export default function ContactPage() {
                   <span className="contact-block__label">WhatsApp</span>
                   <div style={{ marginTop: '0.4rem' }}>
                     <a
-                      href={STUDIO_INFO.contact.whatsappHref}
+                      href={normalizeWhatsappHref(contact.whatsappNumber)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="btn btn--whatsapp"
@@ -163,24 +188,69 @@ export default function ContactPage() {
                 <div className="contact-block">
                   <span className="contact-block__label">Service Regions</span>
                   <p className="body-copy" style={{ fontSize: '0.9rem' }}>
-                    {STUDIO_INFO.serviceAreas.join(' · ')}
+                    {contact.serviceAreas || STUDIO_INFO.serviceAreas.join(' · ')}
                   </p>
                 </div>
 
-                <div className="contact-block">
-                  <span className="contact-block__label">
-                    Official Reference
-                  </span>
-                  <a
-                    href={STUDIO_INFO.contact.referenceWebsite}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="link-editorial"
-                    style={{ width: 'fit-content' }}
-                  >
-                    chitrakala-production.grexa.site ↗
-                  </a>
-                </div>
+                {(contact.instagram ||
+                  contact.youtube ||
+                  contact.facebook ||
+                  contact.referenceWebsite) && (
+                  <div className="contact-block">
+                    <span className="contact-block__label">
+                      Social &amp; Studio Links
+                    </span>
+                    <div
+                      style={{
+                        display: 'flex',
+                        flexWrap: 'wrap',
+                        gap: '1rem 1.5rem',
+                        marginTop: '0.25rem',
+                      }}
+                    >
+                      {contact.instagram && (
+                        <a
+                          href={contact.instagram}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="link-editorial"
+                        >
+                          Instagram ↗
+                        </a>
+                      )}
+                      {contact.youtube && (
+                        <a
+                          href={contact.youtube}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="link-editorial"
+                        >
+                          YouTube ↗
+                        </a>
+                      )}
+                      {contact.facebook && (
+                        <a
+                          href={contact.facebook}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="link-editorial"
+                        >
+                          Facebook ↗
+                        </a>
+                      )}
+                      {contact.referenceWebsite && (
+                        <a
+                          href={contact.referenceWebsite}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="link-editorial"
+                        >
+                          Official Reference ↗
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                )}
               </div>
             </Reveal>
 
@@ -194,7 +264,7 @@ export default function ContactPage() {
                 <div>
                   <span className="eyebrow">Booking Enquiry</span>
                   <h2 className="heading-md" style={{ marginTop: '0.65rem' }}>
-                    Share your celebration details
+                    {contact.formHeading || 'Share your celebration details'}
                   </h2>
                 </div>
 
@@ -239,13 +309,13 @@ export default function ContactPage() {
                       {submission.payload.eventLocation}) has been recorded. Our
                       studio team will reach out shortly, or call{' '}
                       <a
-                        href={STUDIO_INFO.contact.phoneHref}
+                        href={normalizeTelHref(contact.phone)}
                         style={{
                           color: 'var(--accent-champagne)',
                           textDecoration: 'underline',
                         }}
                       >
-                        {STUDIO_INFO.contact.phoneDisplay}
+                        {contact.phone || STUDIO_INFO.contact.phoneDisplay}
                       </a>
                       .
                     </p>
