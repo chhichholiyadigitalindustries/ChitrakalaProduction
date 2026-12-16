@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000">
+  <defs>
+    <radialGradient id="gBridal" cx="50%" cy="38%" r="58%">
+      <stop offset="0%" stop-color="#352b20" stop-opacity="0.8"/>
+      <stop offset="65%" stop-color="#171411"/>
+      <stop offset="100%" stop-color="#0b0a09"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="1000" fill="url(#gBridal)"/>
+  <g fill="none" stroke="#c6a778" stroke-width="1.1">
+    <rect x="64" y="64" width="672" height="872" stroke-opacity="0.22"/>
+    <path d="M190 936 L190 360 C190 220 285 150 400 150 C515 150 610 220 610 360 L610 936" stroke-opacity="0.45"/>
+    <!-- Minimalist Veil & Portrait Contour -->
+    <circle cx="400" cy="360" r="68" stroke="#f4efe6" stroke-opacity="0.32"/>
+    <path d="M310 500 C340 455 460 455 490 500 L545 860 L255 860 Z" stroke="#f4efe6" stroke-opacity="0.22"/>
+    <path d="M332 330 C350 260 450 260 468 330 C495 450 535 610 565 810" stroke="#c6a778" stroke-opacity="0.4"/>
+    <path d="M468 330 C445 450 385 610 355 810" stroke="#c6a778" stroke-opacity="0.25"/>
+  </g>
+  <text x="400" y="895" text-anchor="middle" fill="#c6a778" fill-opacity="0.68" font-family="sans-serif" font-size="11" letter-spacing="4">PORTRAIT PLATE · TEMPORARY PLACEHOLDER</text>
+</svg>

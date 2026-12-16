@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <defs>
+    <radialGradient id="gFilm" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#352a1d" stop-opacity="0.8"/>
+      <stop offset="60%" stop-color="#141210"/>
+      <stop offset="100%" stop-color="#090807"/>
+    </radialGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#gFilm)"/>
+  <!-- Anamorphic Cinema Safe Guides (2.39:1 inside 16:9) -->
+  <g fill="none" stroke="#c6a778">
+    <rect x="80" y="115" width="1440" height="670" stroke-opacity="0.28" stroke-width="1"/>
+    <line x1="80" y1="450" x2="1520" y2="450" stroke-opacity="0.09" stroke-width="1"/>
+    <line x1="800" y1="115" x2="800" y2="785" stroke-opacity="0.09" stroke-width="1"/>
+    <!-- Aerial Courtyard Geometry -->
+    <rect x="520" y="230" width="560" height="440" stroke-opacity="0.32" stroke-width="1"/>
+    <rect x="610" y="295" width="380" height="310" stroke-opacity="0.45" stroke-width="1"/>
+    <circle cx="800" cy="450" r="88" stroke="#f4efe6" stroke-opacity="0.35" stroke-width="1"/>
+    <circle cx="800" cy="450" r="16" fill="#c6a778" fill-opacity="0.3" stroke-opacity="0.7"/>
+  </g>
+  <text x="104" y="152" fill="#c6a778" fill-opacity="0.72" font-family="sans-serif" font-size="13" letter-spacing="4">2.39:1 ANAMORPHIC PREVIEW · TEMPORARY VIDEO PLACEHOLDER</text>
+  <text x="1496" y="758" text-anchor="end" fill="#f4efe6" fill-opacity="0.42" font-family="monospace" font-size="13" letter-spacing="3">24 FPS · 4K MASTER SLOT</text>
+</svg>

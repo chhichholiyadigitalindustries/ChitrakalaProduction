@@ -1,0 +1,929 @@
+/* =========================================================
+   Admin Authentication & Access Shell
+   ========================================================= */
+.admin-auth-shell {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: clamp(1.5rem, 4vw, 3rem) var(--gutter);
+  background: radial-gradient(
+    circle at 50% 0%,
+    rgba(200, 179, 147, 0.06) 0%,
+    var(--bg-obsidian) 58%
+  );
+}
+
+.admin-auth-card {
+  width: 100%;
+  max-width: 460px;
+  background-color: var(--bg-charcoal);
+  border: 1px solid var(--border-dark-strong);
+  padding: clamp(1.75rem, 4vw, 2.75rem);
+  display: grid;
+  gap: 1.5rem;
+}
+
+.admin-auth-card--wide {
+  max-width: 680px;
+}
+
+.admin-password-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.admin-password-wrap .field__control {
+  padding-right: 4.5rem;
+}
+
+.admin-password-toggle {
+  position: absolute;
+  right: 0.65rem;
+  min-height: 34px;
+  padding: 0.25rem 0.6rem;
+  background: transparent;
+  border: 1px solid var(--border-dark);
+  color: var(--accent-champagne);
+  font-size: 0.65rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.admin-password-toggle:hover {
+  border-color: var(--accent-champagne);
+}
+
+.admin-auth-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+}
+
+.admin-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.admin-checkbox input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--accent-champagne);
+  cursor: pointer;
+}
+
+.admin-auth-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  margin-top: 0.25rem;
+}
+
+.admin-meta-grid {
+  display: grid;
+  gap: 1rem;
+  padding: 1.25rem;
+  background-color: var(--bg-obsidian);
+  border: 1px solid var(--border-dark);
+}
+
+@media (min-width: 560px) {
+  .admin-meta-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.admin-auth-footer {
+  padding-top: 1rem;
+  border-top: 1px solid var(--border-dark);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: var(--text-xs);
+  color: var(--text-subtle);
+}
+
+.admin-confirm-bar {
+  padding: 1.15rem;
+  border: 1px solid var(--accent-champagne-soft);
+  background-color: var(--accent-champagne-tint);
+  display: grid;
+  gap: 0.85rem;
+}
+
+/* =========================================================
+   Step 9 — Studio Admin Dashboard Shell
+   ========================================================= */
+.admin-shell {
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: 1fr;
+  background-color: var(--bg-obsidian);
+  color: var(--text-ivory);
+}
+
+@media (min-width: 1024px) {
+  .admin-shell {
+    grid-template-columns: 268px 1fr;
+  }
+
+  .admin-shell--collapsed {
+    grid-template-columns: 82px 1fr;
+  }
+}
+
+/* Sidebar */
+.admin-sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: 268px;
+  z-index: 80;
+  background-color: var(--bg-charcoal);
+  border-right: 1px solid var(--border-dark);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.35rem 1rem;
+  transform: translateX(-100%);
+  transition:
+    transform 260ms var(--ease-editorial),
+    width 240ms var(--ease-editorial);
+}
+
+.admin-sidebar--open {
+  transform: translateX(0);
+}
+
+@media (min-width: 1024px) {
+  .admin-sidebar {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    transform: none;
+    width: 100%;
+  }
+}
+
+.admin-sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 75;
+  background-color: rgba(10, 9, 8, 0.72);
+}
+
+@media (min-width: 1024px) {
+  .admin-sidebar-backdrop {
+    display: none;
+  }
+}
+
+.admin-sidebar__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--border-dark);
+}
+
+.admin-collapse-btn {
+  background: transparent;
+  border: 1px solid var(--border-dark);
+  color: var(--text-muted);
+  min-width: 34px;
+  min-height: 34px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  font-size: 0.75rem;
+}
+
+.admin-collapse-btn:hover {
+  border-color: var(--accent-champagne);
+  color: var(--accent-champagne);
+}
+
+.admin-nav {
+  display: grid;
+  gap: 0.3rem;
+  margin-top: 1.25rem;
+}
+
+.admin-nav__link {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.72rem 0.9rem;
+  font-size: 0.84rem;
+  font-weight: 400;
+  color: var(--text-muted);
+  border-left: 2px solid transparent;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    border-color 180ms ease;
+  white-space: nowrap;
+  overflow: hidden;
+  background: transparent;
+  border-top: 0;
+  border-right: 0;
+  border-bottom: 0;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+}
+
+.admin-nav__link:hover {
+  color: var(--text-ivory);
+  background-color: rgba(246, 241, 233, 0.04);
+}
+
+.admin-nav__link--active {
+  color: var(--text-ivory);
+  background-color: var(--accent-champagne-tint);
+  border-left-color: var(--accent-champagne);
+}
+
+.admin-nav__code {
+  font-family: var(--font-serif);
+  font-size: 0.95rem;
+  color: var(--accent-champagne);
+  width: 24px;
+  flex-shrink: 0;
+  text-align: center;
+}
+
+.admin-nav__badge {
+  margin-left: auto;
+  padding: 0.12rem 0.48rem;
+  font-size: 0.68rem;
+  background-color: var(--accent-champagne);
+  color: var(--bg-obsidian);
+  font-weight: 600;
+}
+
+.admin-shell--collapsed .admin-nav__label,
+.admin-shell--collapsed .admin-nav__badge,
+.admin-shell--collapsed .admin-sidebar__brand-text,
+.admin-shell--collapsed .admin-sidebar__footer-meta {
+  display: none;
+}
+
+/* Main Workspace */
+.admin-workspace {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  min-height: 70px;
+  background-color: rgba(14, 13, 12, 0.92);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border-dark);
+  padding: 0.75rem clamp(1rem, 3vw, 2.25rem);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.admin-topbar__left {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.admin-mobile-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 0.4rem 0.8rem;
+  background: transparent;
+  border: 1px solid var(--border-dark);
+  color: var(--text-ivory);
+  font-size: var(--text-xs);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+@media (min-width: 1024px) {
+  .admin-mobile-trigger {
+    display: none;
+  }
+}
+
+.admin-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: var(--text-xs);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-subtle);
+}
+
+.admin-breadcrumb__current {
+  color: var(--accent-champagne);
+}
+
+.admin-topbar__right {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.admin-notif-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.42rem 0.8rem;
+  border: 1px solid var(--border-dark);
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.admin-notif-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background-color: var(--accent-champagne);
+}
+
+.admin-profile-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding-left: 0.85rem;
+  border-left: 1px solid var(--border-dark);
+}
+
+.admin-profile-chip__email {
+  font-size: 0.8rem;
+  color: var(--text-ivory);
+  display: none;
+}
+
+@media (min-width: 640px) {
+  .admin-profile-chip__email {
+    display: block;
+  }
+}
+
+.admin-profile-chip__role {
+  font-size: 0.62rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent-champagne);
+}
+
+.admin-content {
+  padding: clamp(1.25rem, 3vw, 2.5rem);
+  display: grid;
+  gap: 2rem;
+  max-width: 1480px;
+  width: 100%;
+}
+
+/* Dashboard Page Header & Controls */
+.admin-page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--border-dark);
+}
+
+.admin-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.admin-toolbar .field__control {
+  min-width: 180px;
+  width: auto;
+  min-height: 42px;
+  padding: 0.55rem 0.85rem;
+  font-size: 0.88rem;
+}
+
+.admin-toolbar__search {
+  flex: 1 1 220px;
+  max-width: 340px;
+}
+
+/* Stats Grid */
+.admin-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+}
+
+@media (min-width: 768px) {
+  .admin-stats-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (min-width: 1280px) {
+  .admin-stats-grid {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}
+
+.admin-stat-card {
+  background-color: var(--bg-charcoal);
+  border: 1px solid var(--border-dark);
+  padding: 1.25rem;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.admin-stat-card__label {
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.admin-stat-card__value {
+  font-family: var(--font-serif);
+  font-size: clamp(1.85rem, 3vw, 2.5rem);
+  font-weight: 400;
+  line-height: 1;
+  color: var(--text-ivory);
+}
+
+.admin-panels-two {
+  display: grid;
+  gap: 1.5rem;
+}
+
+@media (min-width: 960px) {
+  .admin-panels-two {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.admin-panel {
+  background-color: var(--bg-charcoal);
+  border: 1px solid var(--border-dark);
+  padding: 1.35rem;
+  display: grid;
+  gap: 1.15rem;
+  align-content: start;
+}
+
+.admin-panel__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid var(--border-dark);
+}
+
+/* Tables */
+.admin-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--border-dark);
+  background-color: var(--bg-charcoal);
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  text-align: left;
+}
+
+.admin-table th {
+  padding: 0.9rem 1rem;
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent-champagne);
+  border-bottom: 1px solid var(--border-dark);
+  white-space: nowrap;
+}
+
+.admin-table td {
+  padding: 0.9rem 1rem;
+  border-bottom: 1px solid var(--border-dark);
+  vertical-align: middle;
+  color: var(--text-muted);
+}
+
+.admin-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.admin-table tr:hover td {
+  background-color: rgba(246, 241, 233, 0.025);
+}
+
+.admin-thumb {
+  width: 64px;
+  height: 46px;
+  object-fit: cover;
+  background-color: var(--bg-obsidian);
+  border: 1px solid var(--border-dark);
+}
+
+.admin-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.22rem 0.55rem;
+  font-size: 0.65rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  border: 1px solid var(--border-dark-strong);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.admin-badge--gold {
+  border-color: var(--accent-champagne-soft);
+  color: var(--accent-champagne);
+  background-color: var(--accent-champagne-tint);
+}
+
+.admin-badge--published {
+  border-color: rgba(145, 196, 153, 0.45);
+  color: #a9d9b0;
+}
+
+.admin-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.admin-btn-sm {
+  min-height: 34px;
+  padding: 0.32rem 0.7rem;
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  background: transparent;
+  border: 1px solid var(--border-dark);
+  color: var(--text-ivory);
+  cursor: pointer;
+}
+
+.admin-btn-sm:hover {
+  border-color: var(--accent-champagne);
+  color: var(--accent-champagne);
+}
+
+.btn--danger,
+.admin-btn-sm--danger:hover {
+  border-color: rgba(224, 120, 120, 0.6);
+  color: #f2a0a0;
+}
+
+/* Grid Cards (Albums / Gallery) */
+.admin-cards-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+}
+
+@media (min-width: 640px) {
+  .admin-cards-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1120px) {
+  .admin-cards-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.admin-media-card {
+  background-color: var(--bg-charcoal);
+  border: 1px solid var(--border-dark);
+  display: grid;
+  gap: 0.85rem;
+  padding: 1rem;
+}
+
+.admin-media-card__img-wrap {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  background-color: var(--bg-obsidian);
+  border: 1px solid var(--border-dark);
+  overflow: hidden;
+}
+
+.admin-media-card__img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.admin-empty-state {
+  padding: 2.5rem 1.75rem;
+  border: 1px dashed var(--border-dark-strong);
+  background-color: var(--bg-charcoal);
+  display: grid;
+  gap: 0.65rem;
+  justify-items: start;
+}
+
+/* Toast Notifications */
+.admin-toast-stack {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 250;
+  display: grid;
+  gap: 0.75rem;
+  max-width: min(380px, calc(100vw - 2.5rem));
+}
+
+.admin-toast {
+  background-color: var(--bg-charcoal);
+  border: 1px solid var(--accent-champagne-soft);
+  padding: 0.9rem 1.1rem;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+.admin-toast--error {
+  border-color: rgba(224, 120, 120, 0.65);
+}
+
+.admin-toast__title {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  color: var(--text-ivory);
+}
+
+.admin-toast__msg {
+  margin: 0.2rem 0 0;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+.admin-toast__close {
+  background: none;
+  border: 0;
+  color: var(--text-muted);
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* =========================================================
+   Step 10 — Simple Wedding Album Studio & Photo Uploader
+   ========================================================= */
+.album-studio-panel {
+  background-color: var(--bg-charcoal);
+  border: 1px solid var(--border-dark-strong);
+  padding: clamp(1.25rem, 3vw, 2.25rem);
+  display: grid;
+  gap: 2rem;
+}
+
+.album-studio-step {
+  display: grid;
+  gap: 1.15rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border-dark);
+}
+
+.album-studio-step:first-of-type {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.album-dropzone {
+  border: 1px dashed var(--border-dark-strong);
+  background-color: var(--bg-obsidian);
+  padding: clamp(1.5rem, 3vw, 2.25rem);
+  display: grid;
+  gap: 0.75rem;
+  justify-items: center;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    border-color 180ms ease,
+    background-color 180ms ease;
+}
+
+.album-dropzone:hover,
+.album-dropzone--active {
+  border-color: var(--accent-champagne);
+  background-color: rgba(200, 179, 147, 0.05);
+}
+
+.album-dropzone--disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.album-slots-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+@media (min-width: 600px) {
+  .album-slots-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1080px) {
+  .album-slots-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.album-slot-card {
+  background-color: var(--bg-obsidian);
+  border: 1px solid var(--border-dark);
+  padding: 0.85rem;
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
+}
+
+.album-slot-card--cover {
+  border-color: var(--accent-champagne);
+}
+
+.album-slot-card--error {
+  border-color: rgba(224, 120, 120, 0.7);
+}
+
+.album-slot-card__media {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  background-color: var(--bg-charcoal);
+  border: 1px solid var(--border-dark);
+  overflow: hidden;
+}
+
+.album-slot-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.album-slot__cover-tag {
+  position: absolute;
+  top: 0.55rem;
+  left: 0.55rem;
+  padding: 0.2rem 0.55rem;
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  background-color: var(--accent-champagne);
+  color: var(--bg-obsidian);
+  font-weight: 600;
+}
+
+.album-slot__index-tag {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.55rem;
+  padding: 0.18rem 0.48rem;
+  font-size: 0.65rem;
+  background-color: rgba(14, 13, 12, 0.82);
+  color: var(--text-ivory);
+  border: 1px solid var(--border-dark);
+}
+
+.album-progress-track {
+  width: 100%;
+  height: 6px;
+  background-color: rgba(246, 241, 233, 0.1);
+  overflow: hidden;
+}
+
+.album-progress-fill {
+  height: 100%;
+  background-color: var(--accent-champagne);
+  transition: width 160ms linear;
+}
+
+.album-limit-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.32rem 0.75rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  border: 1px solid var(--border-dark-strong);
+  color: var(--text-muted);
+}
+
+.album-limit-pill--ready {
+  border-color: rgba(145, 196, 153, 0.45);
+  color: #a9d9b0;
+}
+
+.album-limit-pill--warn {
+  border-color: var(--accent-champagne-soft);
+  color: var(--accent-champagne);
+  background-color: var(--accent-champagne-tint);
+}
+
+.album-preview-modal {
+  max-width: 980px;
+  max-height: 90svh;
+  overflow-y: auto;
+  display: grid;
+  gap: 1.5rem;
+}
+
+.album-preview-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem 2.25rem;
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--border-dark);
+  background-color: var(--bg-obsidian);
+}
+
+.album-preview-meta__label {
+  display: block;
+  font-size: 0.64rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-subtle);
+}
+
+.album-preview-meta__value {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.9rem;
+  color: var(--text-ivory);
+}
+
+.album-preview-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.85rem;
+}
+
+@media (min-width: 720px) {
+  .album-preview-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.album-preview-tile {
+  margin: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.album-preview-tile__img {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background-color: var(--bg-obsidian);
+  border: 1px solid var(--border-dark);
+}
+
+.album-preview-tile__img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.album-preview-tile__cap {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}

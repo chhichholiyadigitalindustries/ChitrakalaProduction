@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <defs>
+    <radialGradient id="gHero" cx="65%" cy="42%" r="60%">
+      <stop offset="0%" stop-color="#3a2f22" stop-opacity="0.72"/>
+      <stop offset="55%" stop-color="#191612" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#0b0a09"/>
+    </radialGradient>
+    <linearGradient id="archGold" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#c6a778" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#c6a778" stop-opacity="0.08"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#gHero)"/>
+  <!-- Architectural Mandap Colonnade Silhouette -->
+  <g fill="none" stroke="url(#archGold)" stroke-width="1.2">
+    <path d="M520 820 L520 340 C520 205 645 140 800 140 C955 140 1080 205 1080 340 L1080 820"/>
+    <path d="M600 820 L600 375 C600 265 690 210 800 210 C910 210 1000 265 1000 375 L1000 820"/>
+    <path d="M680 820 L680 410 C680 325 735 280 800 280 C865 280 920 325 920 410 L920 820"/>
+    <line x1="220" y1="820" x2="1380" y2="820" stroke-opacity="0.35"/>
+  </g>
+  <!-- Subtle Ceremonial Flame Silhouette -->
+  <path d="M800 505 C818 545 832 575 820 605 C812 624 788 624 780 605 C768 575 782 545 800 505 Z" fill="#c6a778" fill-opacity="0.24" stroke="#c6a778" stroke-opacity="0.5" stroke-width="1"/>
+  <circle cx="800" cy="585" r="78" fill="none" stroke="#c6a778" stroke-opacity="0.16" stroke-width="1"/>
+  <!-- Medium-format Viewfinder Registration Marks -->
+  <g stroke="#f4efe6" stroke-opacity="0.22" stroke-width="1">
+    <path d="M72 96 L72 64 L104 64"/>
+    <path d="M1528 96 L1528 64 L1496 64"/>
+    <path d="M72 804 L72 836 L104 836"/>
+    <path d="M1528 804 L1528 836 L1496 836"/>
+    <line x1="782" y1="450" x2="818" y2="450" stroke-opacity="0.18"/>
+    <line x1="800" y1="432" x2="800" y2="468" stroke-opacity="0.18"/>
+  </g>
+  <text x="1480" y="96" text-anchor="end" fill="#c6a778" fill-opacity="0.65" font-family="Georgia, serif" font-size="14" letter-spacing="5">PLATE 01 · TEMPORARY STUDIO PLACEHOLDER</text>
+</svg>

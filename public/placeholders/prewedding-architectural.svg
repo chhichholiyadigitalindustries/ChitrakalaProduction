@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000">
+  <defs>
+    <linearGradient id="gPre" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1d1813"/>
+      <stop offset="55%" stop-color="#2c2319"/>
+      <stop offset="100%" stop-color="#0c0b09"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="1000" fill="url(#gPre)"/>
+  <g fill="none" stroke="#c6a778" stroke-width="1">
+    <rect x="56" y="56" width="688" height="888" stroke-opacity="0.2"/>
+    <!-- Triple Sandstone Colonnade -->
+    <path d="M120 840 L120 340 C120 265 170 220 230 220 C290 220 340 265 340 340 L340 840" stroke-opacity="0.32"/>
+    <path d="M340 840 L340 310 C340 220 400 175 460 175 C520 175 580 220 580 310 L580 840" stroke-opacity="0.52"/>
+    <path d="M580 840 L580 340 C580 265 620 220 675 220 L675 840" stroke-opacity="0.25"/>
+    <line x1="80" y1="840" x2="720" y2="840" stroke="#f4efe6" stroke-opacity="0.25"/>
+    <circle cx="460" cy="480" r="115" stroke="#f4efe6" stroke-opacity="0.16" stroke-dasharray="4 6"/>
+  </g>
+  <text x="400" y="895" text-anchor="middle" fill="#c6a778" fill-opacity="0.68" font-family="sans-serif" font-size="11" letter-spacing="4">PRE-WEDDING PLATE · TEMPORARY PLACEHOLDER</text>
+</svg>

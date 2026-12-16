@@ -1,0 +1,6 @@
+# Replace REPLACE-WITH-PRODUCTION-DOMAIN.example with the confirmed domain before launch.
+User-agent: *
+Allow: /
+Disallow: /admin/
+
+Sitemap: https://REPLACE-WITH-PRODUCTION-DOMAIN.example/sitemap.xml
