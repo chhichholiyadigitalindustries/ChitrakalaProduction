@@ -21,18 +21,42 @@ export default function EditorialCursor() {
     let rafId = 0;
 
     const tick = () => {
-      currentX += (targetX - currentX) * 0.22;
-      currentY += (targetY - currentY) * 0.22;
+      const dx = targetX - currentX;
+      const dy = targetY - currentY;
+
+      if (Math.abs(dx) < 0.25 && Math.abs(dy) < 0.25) {
+        currentX = targetX;
+        currentY = targetY;
+        if (cursorRef.current) {
+          cursorRef.current.style.transform = `translate3d(${currentX}px, ${currentY}px, 0)`;
+        }
+        rafId = 0;
+        return;
+      }
+
+      currentX += dx * 0.25;
+      currentY += dy * 0.25;
       if (cursorRef.current) {
         cursorRef.current.style.transform = `translate3d(${currentX}px, ${currentY}px, 0)`;
       }
       rafId = window.requestAnimationFrame(tick);
     };
 
+    const scheduleTick = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+
     const handleMove = (event) => {
       targetX = event.clientX;
       targetY = event.clientY;
+      if (currentX === -100 && currentY === -100) {
+        currentX = targetX;
+        currentY = targetY;
+      }
       setVisible(true);
+      scheduleTick();
 
       const interactive = event.target?.closest?.(
         'a, button, [data-cursor], input, select, textarea'
@@ -46,16 +70,21 @@ export default function EditorialCursor() {
       }
     };
 
-    const handleLeave = () => setVisible(false);
+    const handleLeave = () => {
+      setVisible(false);
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
 
     window.addEventListener('mousemove', handleMove, { passive: true });
     document.addEventListener('mouseleave', handleLeave);
-    rafId = window.requestAnimationFrame(tick);
 
     return () => {
       window.removeEventListener('mousemove', handleMove);
       document.removeEventListener('mouseleave', handleLeave);
-      window.cancelAnimationFrame(rafId);
+      if (rafId) window.cancelAnimationFrame(rafId);
     };
   }, []);
 

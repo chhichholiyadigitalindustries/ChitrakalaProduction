@@ -1,9 +1,9 @@
 import { publicAsset } from '../config/seo.js';
 import {
+  getSupabaseClient,
   getSupabasePublicConfig,
   isSupabaseConfigured,
-  supabase,
-} from '../lib/supabaseClient.js';
+} from '../lib/supabaseConfig.js';
 
 export const STORAGE_BUCKETS = {
   WEDDING_PHOTOS: 'wedding-photos',
@@ -129,9 +129,15 @@ export function validateMediaFile(file, bucket) {
 }
 
 export function getPublicStorageUrl(bucket, storagePath) {
-  if (!isSupabaseConfigured() || !bucket || !storagePath) return null;
-  const { data } = supabase.storage.from(bucket).getPublicUrl(storagePath);
-  return data?.publicUrl || null;
+  const publicCfg = getSupabasePublicConfig();
+  if (!publicCfg || !bucket || !storagePath) return null;
+  const encodedPath = storagePath
+    .split('/')
+    .map((seg) => encodeURIComponent(seg))
+    .join('/');
+  return `${publicCfg.url}/storage/v1/object/public/${encodeURIComponent(
+    bucket
+  )}/${encodedPath}`;
 }
 
 /**
@@ -271,6 +277,7 @@ export async function uploadMediaFile({ bucket, folder, file, onProgress }) {
     return { ok: false, error: validation.error, path: null, publicUrl: null };
   }
 
+  const supabase = await getSupabaseClient();
   if (!isSupabaseConfigured() || !supabase) {
     return {
       ok: false,
@@ -369,6 +376,7 @@ export async function deleteStorageFiles(bucket, storagePaths) {
     return { ok: true, removedCount: 0, error: null };
   }
 
+  const supabase = await getSupabaseClient();
   if (!isSupabaseConfigured() || !supabase) {
     return {
       ok: false,

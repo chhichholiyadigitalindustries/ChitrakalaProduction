@@ -2,10 +2,10 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { STUDIO_INFO } from '../config/studio';
 import {
-  getAboutGallery,
-  getStudioCraftMedia,
-  getStudioServices,
-} from '../services/mediaRepository';
+  ABOUT_EDITORIAL_GALLERY,
+  STUDIO_CRAFT_PLACEHOLDER,
+} from '../data/placeholderMedia';
+import { getStudioServices } from '../services/mediaRepository';
 import EditorialFrame from '../components/media/EditorialFrame';
 import EditorialDivider from '../components/ui/EditorialDivider';
 import PageMeta from '../components/ui/PageMeta';
@@ -34,21 +34,17 @@ const CREATIVE_PILLARS = [
 ];
 
 export default function AboutPage() {
-  const [craftMedia, setCraftMedia] = useState(null);
-  const [editorialGallery, setEditorialGallery] = useState([]);
+  const [craftMedia] = useState(STUDIO_CRAFT_PLACEHOLDER);
+  const [editorialGallery] = useState(ABOUT_EDITORIAL_GALLERY);
   const [services, setServices] = useState(STUDIO_INFO.services);
 
   useEffect(() => {
     let mounted = true;
-    Promise.all([
-      getStudioCraftMedia(),
-      getAboutGallery(),
-      getStudioServices(),
-    ]).then(([craft, gallery, servicesRes]) => {
+    getStudioServices().then((servicesRes) => {
       if (!mounted) return;
-      setCraftMedia(craft);
-      setEditorialGallery(gallery);
-      setServices(servicesRes.data || STUDIO_INFO.services);
+      if (servicesRes.data && servicesRes.data.length > 0) {
+        setServices(servicesRes.data);
+      }
     });
     return () => {
       mounted = false;

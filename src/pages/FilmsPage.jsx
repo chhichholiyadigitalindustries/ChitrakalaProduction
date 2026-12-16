@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { FILM_CATEGORIES } from '../data/placeholderMedia';
+import { getCachedQuery } from '../lib/queryCache';
 import { fetchPublishedFilms } from '../services/filmService';
 import FilmPreviewFrame from '../components/media/FilmPreviewFrame';
 import DataStateNotice from '../components/ui/DataStateNotice';
@@ -26,6 +27,19 @@ export default function FilmsPage() {
 
   const loadFilms = useCallback(() => {
     let mounted = true;
+    const warmAll = getCachedQuery('films:published:all');
+    if (warmAll && !warmAll.error) {
+      const next =
+        selectedCategory === 'All Films'
+          ? warmAll.data
+          : warmAll.data.filter((f) => f.category === selectedCategory);
+      setFilms(next);
+      setSource(warmAll.source);
+      setError(null);
+      setLoading(false);
+      return undefined;
+    }
+
     setLoading(true);
     setError(null);
 

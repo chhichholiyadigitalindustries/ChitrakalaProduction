@@ -1,6 +1,7 @@
 import { publicAsset } from '../config/seo.js';
 import { FILM_PLACEHOLDERS } from '../data/placeholderMedia.js';
-import { isSupabaseConfigured, supabase } from '../lib/supabaseClient.js';
+import { cachedQuery } from '../lib/queryCache.js';
+import { getSupabaseClient, isSupabaseConfigured } from '../lib/supabaseConfig.js';
 
 function mapDbFilmRow(row) {
   return {
@@ -22,59 +23,64 @@ function mapDbFilmRow(row) {
   };
 }
 
+function filterFilmsByCategory(films, category) {
+  if (!category || category === 'All Films') return films;
+  return films.filter((f) => f.category === category);
+}
+
 export async function fetchPublishedFilms({ category = 'All Films' } = {}) {
   if (!isSupabaseConfigured()) {
-    const filtered =
-      category === 'All Films'
-        ? FILM_PLACEHOLDERS
-        : FILM_PLACEHOLDERS.filter((f) => f.category === category);
     return {
-      data: filtered,
+      data: filterFilmsByCategory(FILM_PLACEHOLDERS, category),
       source: 'placeholder-preview',
       error: null,
     };
   }
 
-  let query = supabase
-    .from('wedding_films')
-    .select(
-      'id, title, slug, description, couple_names, category, thumbnail_url, video_url, is_featured, is_published, display_order'
-    )
-    .eq('is_published', true)
-    .order('display_order', { ascending: true })
-    .order('created_at', { ascending: false });
+  const allRes = await cachedQuery('films:published:all', async () => {
+    const supabase = await getSupabaseClient();
+    if (!supabase) {
+      return { data: FILM_PLACEHOLDERS, source: 'placeholder-preview', error: null };
+    }
 
-  if (category !== 'All Films') {
-    query = query.eq('category', category);
-  }
+    const { data, error } = await supabase
+      .from('wedding_films')
+      .select(
+        'id, title, slug, description, couple_names, category, thumbnail_url, video_url, is_featured, is_published, display_order'
+      )
+      .eq('is_published', true)
+      .order('display_order', { ascending: true })
+      .order('created_at', { ascending: false });
 
-  const { data, error } = await query;
+    if (error) {
+      return {
+        data: [],
+        source: 'supabase',
+        error: error.message || 'Unable to load wedding films.',
+      };
+    }
 
-  if (error) {
+    const dbFilms = (data || []).map(mapDbFilmRow);
+    if (dbFilms.length === 0) {
+      return {
+        data: FILM_PLACEHOLDERS,
+        source: 'studio-showcase',
+        error: null,
+      };
+    }
+
     return {
-      data: [],
+      data: dbFilms,
       source: 'supabase',
-      error: error.message || 'Unable to load wedding films.',
-    };
-  }
-
-  const dbFilms = (data || []).map(mapDbFilmRow);
-  const sampleFallback =
-    category === 'All Films'
-      ? FILM_PLACEHOLDERS
-      : FILM_PLACEHOLDERS.filter((f) => f.category === category);
-
-  if (dbFilms.length === 0) {
-    return {
-      data: sampleFallback,
-      source: 'studio-showcase',
       error: null,
     };
-  }
+  });
+
+  if (allRes.error) return allRes;
 
   return {
-    data: dbFilms,
-    source: 'supabase',
+    data: filterFilmsByCategory(allRes.data, category),
+    source: allRes.source,
     error: null,
   };
 }
@@ -97,7 +103,7 @@ export async function fetchFeaturedFilm() {
     result.data.find((film) => film.featured) || result.data[0] || null;
   return {
     data: featured,
-    source: 'supabase',
+    source: result.source,
     error: null,
   };
 }
@@ -112,6 +118,17 @@ export async function fetchFilmById(filmId) {
       error: null,
     };
   }
+
+  const allRes = await fetchPublishedFilms({ category: 'All Films' });
+  if (!allRes.error && allRes.data.length > 0) {
+    const hit = allRes.data.find((f) => f.id === filmId);
+    if (hit) {
+      return { data: hit, source: allRes.source, error: null };
+    }
+  }
+
+  const supabase = await getSupabaseClient();
+  if (!supabase) return { data: null, source: 'placeholder-preview', error: null };
 
   const { data, error } = await supabase
     .from('wedding_films')

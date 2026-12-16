@@ -3,21 +3,21 @@ import { Link } from 'react-router-dom';
 import { buildPexelsSrcSet, buildPexelsUrl } from '../config/seo';
 import { STUDIO_INFO } from '../config/studio';
 import {
+  FEATURED_STORIES_PLACEHOLDERS,
+  FILM_PLACEHOLDERS,
   HERO_PLACEHOLDER,
   HOME_INTRO_DIPTYCH,
   HOME_STUDIO_PHOTO,
   PHILOSOPHY_EMOTION_PHOTO,
+  VERIFIED_TESTIMONIALS,
+  WEDDING_ALBUMS,
 } from '../data/placeholderMedia';
 import {
   getFeaturedAlbum,
   getFeaturedFilm,
   getFeaturedStories,
   getHeroMedia,
-  getHomeIntroDiptych,
-  getHomeStudioPhoto,
-  getPhilosophyPhoto,
   getStudioServices,
-  getTestimonials,
 } from '../services/mediaRepository';
 import EditorialFrame from '../components/media/EditorialFrame';
 import FilmPreviewFrame from '../components/media/FilmPreviewFrame';
@@ -31,17 +31,19 @@ import VideoModal from '../components/ui/VideoModal';
 
 export default function HomePage() {
   const [heroMedia, setHeroMedia] = useState(HERO_PLACEHOLDER);
-  const [introDiptych, setIntroDiptych] = useState(HOME_INTRO_DIPTYCH);
-  const [featuredAlbum, setFeaturedAlbum] = useState(null);
-  const [stories, setStories] = useState([]);
-  const [philosophyPhoto, setPhilosophyPhoto] = useState(
-    PHILOSOPHY_EMOTION_PHOTO
+  const [introDiptych] = useState(HOME_INTRO_DIPTYCH);
+  const [featuredAlbum, setFeaturedAlbum] = useState(
+    () => WEDDING_ALBUMS.find((a) => a.featured) || WEDDING_ALBUMS[0]
   );
-  const [featuredFilm, setFeaturedFilm] = useState(null);
-  const [studioPhoto, setStudioPhoto] = useState(HOME_STUDIO_PHOTO);
+  const [stories, setStories] = useState(FEATURED_STORIES_PLACEHOLDERS);
+  const [philosophyPhoto] = useState(PHILOSOPHY_EMOTION_PHOTO);
+  const [featuredFilm, setFeaturedFilm] = useState(
+    () => FILM_PLACEHOLDERS.find((f) => f.featured) || FILM_PLACEHOLDERS[0]
+  );
+  const [studioPhoto] = useState(HOME_STUDIO_PHOTO);
   const [services, setServices] = useState(STUDIO_INFO.services);
-  const [testimonials, setTestimonials] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [testimonials] = useState(VERIFIED_TESTIMONIALS);
+  const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState(null);
   const [lightboxIndex, setLightboxIndex] = useState(-1);
   const [activeFilm, setActiveFilm] = useState(null);
@@ -51,7 +53,9 @@ export default function HomePage() {
   useEffect(() => {
     if (
       typeof window === 'undefined' ||
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      window.matchMedia('(pointer: coarse)').matches ||
+      (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4)
     ) {
       return undefined;
     }
@@ -66,9 +70,9 @@ export default function HomePage() {
 
       const heroHeight = sectionEl.offsetHeight || window.innerHeight;
       const scrolled = window.scrollY;
-      if (scrolled > heroHeight * 1.25) return;
+      if (scrolled > heroHeight * 1.2) return;
 
-      const shift = Math.min(Math.max(scrolled * 0.14, 0), 48);
+      const shift = Math.min(Math.max(scrolled * 0.1, 0), 32);
       mediaEl.style.transform = `translate3d(0, ${shift.toFixed(1)}px, 0)`;
     };
 
@@ -87,49 +91,32 @@ export default function HomePage() {
 
   const loadHomeContent = useCallback(() => {
     let mounted = true;
-    setLoading(true);
     setLoadError(null);
 
     Promise.all([
       getHeroMedia(),
-      getHomeIntroDiptych(),
       getFeaturedAlbum(),
       getFeaturedStories(),
-      getPhilosophyPhoto(),
       getFeaturedFilm(),
-      getHomeStudioPhoto(),
       getStudioServices(),
-      getTestimonials(),
     ])
-      .then(
-        ([
-          hero,
-          diptych,
-          leadAlbumRes,
-          storyRes,
-          emotionPhoto,
-          leadFilmRes,
-          studioImg,
-          servicesRes,
-          testimonialItems,
-        ]) => {
-          if (!mounted) return;
-          setHeroMedia(hero);
-          setIntroDiptych(diptych);
-          setFeaturedAlbum(leadAlbumRes.data);
-          setStories(storyRes.data || []);
-          setPhilosophyPhoto(emotionPhoto);
-          setFeaturedFilm(leadFilmRes.data);
-          setStudioPhoto(studioImg);
-          setServices(servicesRes.data || STUDIO_INFO.services);
-          setTestimonials(testimonialItems);
-
-          const firstError =
-            leadAlbumRes.error || storyRes.error || leadFilmRes.error;
-          setLoadError(firstError || null);
-          setLoading(false);
+      .then(([hero, leadAlbumRes, storyRes, leadFilmRes, servicesRes]) => {
+        if (!mounted) return;
+        setHeroMedia(hero);
+        if (leadAlbumRes.data) setFeaturedAlbum(leadAlbumRes.data);
+        if (storyRes.data && storyRes.data.length > 0) {
+          setStories(storyRes.data);
         }
-      )
+        if (leadFilmRes.data) setFeaturedFilm(leadFilmRes.data);
+        if (servicesRes.data && servicesRes.data.length > 0) {
+          setServices(servicesRes.data);
+        }
+
+        const firstError =
+          leadAlbumRes.error || storyRes.error || leadFilmRes.error;
+        setLoadError(firstError || null);
+        setLoading(false);
+      })
       .catch((err) => {
         if (!mounted) return;
         setLoadError(err?.message || 'Unable to load studio content.');

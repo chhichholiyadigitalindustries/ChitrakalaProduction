@@ -1,4 +1,4 @@
-import { isSupabaseConfigured, supabase } from '../lib/supabaseClient.js';
+import { getSupabaseClient, isSupabaseConfigured } from '../lib/supabaseConfig.js';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const COOLDOWN_MS = 25000;
@@ -104,6 +104,18 @@ export async function submitEnquiry(payload, { startedAt } = {}) {
     message: payload.message.trim(),
     status: 'new',
   };
+
+  const supabase = await getSupabaseClient();
+  if (!supabase) {
+    return {
+      ok: false,
+      notConfigured: true,
+      errors: {},
+      error:
+        'Online enquiry submission is not active yet because Supabase credentials are not configured.',
+      payload,
+    };
+  }
 
   const { error } = await supabase.from('enquiries').insert([row]);
 

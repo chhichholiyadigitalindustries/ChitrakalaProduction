@@ -356,11 +356,10 @@ a {
 
 .reveal {
   opacity: 0;
-  transform: translate3d(0, 20px, 0);
+  transform: translate3d(0, 18px, 0);
   transition:
-    opacity var(--duration-slow) var(--ease-editorial),
-    transform var(--duration-slow) var(--ease-editorial);
-  will-change: opacity, transform;
+    opacity var(--duration-base) var(--ease-editorial),
+    transform 640ms var(--ease-editorial);
 }
 
 .reveal--fade {
@@ -373,23 +372,31 @@ a {
 
 .reveal--clip {
   opacity: 0;
-  transform: translate3d(0, 12px, 0) scale(1.018);
-  clip-path: inset(8% 0 0 0);
+  transform: translate3d(0, 12px, 0);
+  clip-path: inset(6% 0 0 0);
   transition:
-    opacity 880ms var(--ease-silk),
-    transform 980ms var(--ease-silk),
-    clip-path 980ms var(--ease-silk);
-  will-change: opacity, transform, clip-path;
+    opacity 720ms var(--ease-silk),
+    transform 780ms var(--ease-silk),
+    clip-path 780ms var(--ease-silk);
 }
 
 .reveal.is-visible {
   opacity: 1;
   transform: translate3d(0, 0, 0) scale(1);
-  will-change: auto;
 }
 
 .reveal--clip.is-visible {
   clip-path: inset(0 0 0 0);
+}
+
+@media (hover: none) {
+  .reveal--clip {
+    clip-path: none;
+    transform: translate3d(0, 14px, 0);
+    transition:
+      opacity 480ms var(--ease-editorial),
+      transform 520ms var(--ease-editorial);
+  }
 }
 
 /* Section Header Stagger (safe: only hidden inside an unrevealed .reveal container) */

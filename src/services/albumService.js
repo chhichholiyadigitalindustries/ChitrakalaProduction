@@ -1,28 +1,34 @@
 import { publicAsset } from '../config/seo.js';
 import { WEDDING_ALBUMS, WEDDING_CATEGORIES } from '../data/placeholderMedia.js';
-import { isSupabaseConfigured, supabase } from '../lib/supabaseClient.js';
+import { cachedQuery, getCachedQuery } from '../lib/queryCache.js';
+import { getSupabaseClient, isSupabaseConfigured } from '../lib/supabaseConfig.js';
 import {
   STORAGE_BUCKETS,
   resolveStorageImageUrl,
 } from './storageService.js';
 
 export async function fetchPublicAlbumCategories() {
-  if (!isSupabaseConfigured() || !supabase) {
+  if (!isSupabaseConfigured()) {
     return WEDDING_CATEGORIES;
   }
 
-  const { data, error } = await supabase
-    .from('categories')
-    .select('name')
-    .eq('scope', 'album')
-    .eq('is_active', true)
-    .order('display_order', { ascending: true });
+  return cachedQuery('albums:categories', async () => {
+    const supabase = await getSupabaseClient();
+    if (!supabase) return WEDDING_CATEGORIES;
 
-  if (error || !data || data.length === 0) {
-    return WEDDING_CATEGORIES;
-  }
+    const { data, error } = await supabase
+      .from('categories')
+      .select('name')
+      .eq('scope', 'album')
+      .eq('is_active', true)
+      .order('display_order', { ascending: true });
 
-  return ['All Stories', ...data.map((row) => row.name)];
+    if (error || !data || data.length === 0) {
+      return WEDDING_CATEGORIES;
+    }
+
+    return ['All Stories', ...data.map((row) => row.name)];
+  });
 }
 
 function formatEventDate(isoDate) {
@@ -90,88 +96,99 @@ function mapDbAlbumRow(row, images = []) {
   };
 }
 
-export async function fetchPublishedAlbums({ category = 'All Stories' } = {}) {
-  if (!isSupabaseConfigured()) {
-    const filtered =
-      category === 'All Stories'
-        ? WEDDING_ALBUMS
-        : WEDDING_ALBUMS.filter((a) => a.category === category);
-    return {
-      data: filtered,
-      source: 'placeholder-preview',
-      error: null,
-    };
-  }
+const ALBUM_SELECT_COLUMNS = `
+  id,
+  title,
+  slug,
+  couple_names,
+  description,
+  event_date,
+  wedding_date,
+  event_location,
+  location,
+  category,
+  cover_image,
+  cover_image_path,
+  cover_storage_path,
+  is_featured,
+  is_published,
+  status,
+  display_order,
+  album_images (
+    id,
+    image_url,
+    image_path,
+    storage_path,
+    image_title,
+    image_alt,
+    image_description,
+    aspect_ratio,
+    display_order
+  )
+`;
 
-  let query = supabase
-    .from('albums')
-    .select(
-      `
-      id,
-      title,
-      slug,
-      couple_names,
-      description,
-      event_date,
-      wedding_date,
-      event_location,
-      location,
-      category,
-      cover_image,
-      cover_image_path,
-      cover_storage_path,
-      is_featured,
-      is_published,
-      status,
-      display_order,
-      album_images (
-        id,
-        image_url,
-        image_path,
-        storage_path,
-        image_title,
-        image_alt,
-        image_description,
-        aspect_ratio,
-        display_order
-      )
-    `
-    )
-    .eq('is_published', true)
-    .order('display_order', { ascending: true })
-    .order('created_at', { ascending: false });
-
-  if (category !== 'All Stories') {
-    query = query.eq('category', category);
-  }
-
-  const { data, error } = await query;
-
-  if (error) {
-    return {
-      data: [],
-      source: 'supabase',
-      error: error.message || 'Unable to load wedding albums.',
-    };
-  }
-
-  const albums = (data || []).map((row) => {
+function mapAlbumList(rows) {
+  return (rows || []).map((row) => {
     const sortedImages = [...(row.album_images || [])]
       .sort((a, b) => (a.display_order ?? 0) - (b.display_order ?? 0))
       .map(mapDbImageRow);
     return mapDbAlbumRow(row, sortedImages);
   });
+}
 
-  const dbSlugs = new Set(albums.map((a) => a.slug));
-  const studioShowcase = (
-    category === 'All Stories'
-      ? WEDDING_ALBUMS
-      : WEDDING_ALBUMS.filter((a) => a.category === category)
-  ).filter((a) => !dbSlugs.has(a.slug));
+function filterAlbumsByCategory(albums, category) {
+  if (!category || category === 'All Stories') return albums;
+  return albums.filter((album) => album.category === category);
+}
+
+export async function fetchPublishedAlbums({ category = 'All Stories' } = {}) {
+  if (!isSupabaseConfigured()) {
+    return {
+      data: filterAlbumsByCategory(WEDDING_ALBUMS, category),
+      source: 'placeholder-preview',
+      error: null,
+    };
+  }
+
+  const allRes = await cachedQuery('albums:published:all', async () => {
+    const supabase = await getSupabaseClient();
+    if (!supabase) {
+      return { data: WEDDING_ALBUMS, source: 'placeholder-preview', error: null };
+    }
+
+    const { data, error } = await supabase
+      .from('albums')
+      .select(ALBUM_SELECT_COLUMNS)
+      .eq('is_published', true)
+      .order('display_order', { ascending: true })
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      return {
+        data: [],
+        source: 'supabase',
+        error: error.message || 'Unable to load wedding albums.',
+      };
+    }
+
+    const albums = mapAlbumList(data);
+    const dbSlugs = new Set(albums.map((a) => a.slug));
+    const studioShowcase = WEDDING_ALBUMS.filter((a) => !dbSlugs.has(a.slug));
+
+    return {
+      data: [...albums, ...studioShowcase],
+      source: albums.length > 0 ? 'supabase' : 'studio-showcase',
+      error: null,
+    };
+  });
+
+  if (allRes.error) {
+    return allRes;
+  }
 
   return {
-    data: [...albums, ...studioShowcase],
-    source: albums.length > 0 ? 'supabase' : 'studio-showcase',
+    data: filterAlbumsByCategory(allRes.data, category),
+    source: allRes.source,
     error: null,
   };
 }
@@ -185,18 +202,53 @@ export async function fetchFeaturedAlbum() {
     };
   }
 
-  const result = await fetchPublishedAlbums({ category: 'All Stories' });
-  if (result.error) {
-    return { data: null, source: 'supabase', error: result.error };
+  const cachedAll = getCachedQuery('albums:published:all');
+  if (cachedAll && !cachedAll.error) {
+    return {
+      data:
+        cachedAll.data.find((album) => album.featured) ||
+        cachedAll.data[0] ||
+        null,
+      source: cachedAll.source,
+      error: null,
+    };
   }
 
-  const featured =
-    result.data.find((album) => album.featured) || result.data[0] || null;
-  return {
-    data: featured,
-    source: 'supabase',
-    error: null,
-  };
+  return cachedQuery('albums:featured:single', async () => {
+    const supabase = await getSupabaseClient();
+    if (!supabase) {
+      return {
+        data: WEDDING_ALBUMS.find((a) => a.featured) || WEDDING_ALBUMS[0],
+        source: 'placeholder-preview',
+        error: null,
+      };
+    }
+
+    const { data, error } = await supabase
+      .from('albums')
+      .select(ALBUM_SELECT_COLUMNS)
+      .eq('is_published', true)
+      .order('is_featured', { ascending: false })
+      .order('display_order', { ascending: true })
+      .order('created_at', { ascending: false })
+      .limit(1);
+
+    if (error) {
+      return {
+        data: null,
+        source: 'supabase',
+        error: error.message || 'Unable to load featured album.',
+      };
+    }
+
+    const mapped = mapAlbumList(data);
+    const fallback = WEDDING_ALBUMS.find((a) => a.featured) || WEDDING_ALBUMS[0];
+    return {
+      data: mapped[0] || fallback,
+      source: mapped.length > 0 ? 'supabase' : 'studio-showcase',
+      error: null,
+    };
+  });
 }
 
 export async function fetchAlbumBySlug(slug) {

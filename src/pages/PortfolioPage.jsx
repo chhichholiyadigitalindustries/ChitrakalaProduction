@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { WEDDING_CATEGORIES } from '../data/placeholderMedia';
+import { getCachedQuery } from '../lib/queryCache';
 import {
   fetchPublicAlbumCategories,
   fetchPublishedAlbums,
@@ -44,6 +45,20 @@ export default function PortfolioPage() {
 
   const loadAlbums = useCallback(() => {
     let mounted = true;
+    const warmAll = getCachedQuery('albums:published:all');
+    if (warmAll && !warmAll.error) {
+      const next =
+        selectedCategory === 'All Stories'
+          ? warmAll.data
+          : warmAll.data.filter((a) => a.category === selectedCategory);
+      setAlbums(next);
+      setSource(warmAll.source);
+      setError(null);
+      setLoading(false);
+      setLightboxIndex(-1);
+      return undefined;
+    }
+
     setLoading(true);
     setError(null);
     setLightboxIndex(-1);

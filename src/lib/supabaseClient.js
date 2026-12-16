@@ -1,27 +1,19 @@
 import { createClient } from '@supabase/supabase-js';
+import {
+  getSupabasePublicConfig,
+  getSupabaseStatus,
+  isSupabaseConfigured,
+  supabaseConfigured,
+} from './supabaseConfig.js';
 
-const SUPABASE_URL = import.meta.env?.VITE_SUPABASE_URL?.trim() || '';
-const SUPABASE_ANON_KEY = import.meta.env?.VITE_SUPABASE_ANON_KEY?.trim() || '';
+export {
+  getSupabasePublicConfig,
+  getSupabaseStatus,
+  isSupabaseConfigured,
+  supabaseConfigured,
+};
+
 const PERSISTENCE_PREF_KEY = 'chitrakala_auth_persistence';
-
-const hasValidUrl = (() => {
-  if (!SUPABASE_URL) return false;
-  try {
-    const parsed = new URL(SUPABASE_URL);
-    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
-  } catch {
-    return false;
-  }
-})();
-
-const hasSecretKeyPrefix = SUPABASE_ANON_KEY.startsWith('sb_secret_');
-const hasValidKeyFormat =
-  !hasSecretKeyPrefix &&
-  (SUPABASE_ANON_KEY.startsWith('sb_publishable_') || SUPABASE_ANON_KEY.length >= 20);
-
-export const supabaseConfigured = Boolean(
-  SUPABASE_URL && SUPABASE_ANON_KEY && hasValidUrl && hasValidKeyFormat
-);
 
 function getPreferredStorage() {
   if (typeof window === 'undefined') return null;
@@ -99,8 +91,10 @@ const supabaseAuthStorage = {
   },
 };
 
-export const supabase = supabaseConfigured
-  ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+const publicConfig = getSupabasePublicConfig();
+
+export const supabase = publicConfig
+  ? createClient(publicConfig.url, publicConfig.anonKey, {
       auth: {
         persistSession: true,
         autoRefreshToken: true,
@@ -110,57 +104,14 @@ export const supabase = supabaseConfigured
     })
   : null;
 
-export function isSupabaseConfigured() {
-  return supabaseConfigured && supabase !== null;
-}
-
-export function getSupabasePublicConfig() {
-  if (!isSupabaseConfigured()) return null;
-  return {
-    url: SUPABASE_URL.replace(/\/$/, ''),
-    anonKey: SUPABASE_ANON_KEY,
-  };
-}
-
-export function getSupabaseStatus() {
-  if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
-    return {
-      configured: false,
-      reason: 'Missing VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY.',
-    };
-  }
-  if (!hasValidUrl) {
-    return {
-      configured: false,
-      reason: 'VITE_SUPABASE_URL must be a valid HTTP(S) Supabase project URL.',
-    };
-  }
-  if (hasSecretKeyPrefix) {
-    return {
-      configured: false,
-      reason:
-        'Secret key detected in VITE_SUPABASE_ANON_KEY. Only use the public/publishable key in frontend code.',
-    };
-  }
-  if (!hasValidKeyFormat) {
-    return {
-      configured: false,
-      reason: 'VITE_SUPABASE_ANON_KEY does not match a valid Supabase publishable or anon key.',
-    };
-  }
-  return {
-    configured: true,
-    reason: 'Supabase client initialized with public/publishable key.',
-  };
-}
-
 /**
  * Verifies live Supabase connectivity using harmless read-only checks.
  * Distinguishes valid authentication on a fresh project (tables pending)
  * from invalid credentials or unreachable endpoints.
  */
 export async function checkDatabaseConnection() {
-  if (!isSupabaseConfigured()) {
+  const cfg = getSupabasePublicConfig();
+  if (!cfg || !supabase) {
     return {
       status: 'not_configured',
       message: getSupabaseStatus().reason,
@@ -170,8 +121,8 @@ export async function checkDatabaseConnection() {
   try {
     const [{ error, status }, authRes] = await Promise.all([
       supabase.from('services').select('id').limit(1),
-      fetch(`${SUPABASE_URL.replace(/\/$/, '')}/auth/v1/settings`, {
-        headers: { apikey: SUPABASE_ANON_KEY },
+      fetch(`${cfg.url}/auth/v1/settings`, {
+        headers: { apikey: cfg.anonKey },
       }),
     ]);
 

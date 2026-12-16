@@ -82,7 +82,7 @@ export const HOME_INTRO_DIPTYCH = [
 
 export const PHILOSOPHY_EMOTION_PHOTO = {
   id: 'philosophy-emotion',
-  src: publicAsset('/studio-media/full/5d3a1654.webp'),
+  src: publicAsset('/studio-media/thumb/5d3a1654.webp'),
   fallbackSrc: publicAsset('/placeholders/ritual-detail.svg'),
   alt: 'Monochrome portrait of an Indian bride veiled in quiet shadow',
   title: 'Shadow, Breath & Poise',
@@ -93,7 +93,7 @@ export const PHILOSOPHY_EMOTION_PHOTO = {
 
 export const HOME_STUDIO_PHOTO = {
   id: 'studio-home-01',
-  src: publicAsset('/studio-media/full/cps-2432.webp'),
+  src: publicAsset('/studio-media/thumb/cps-2432.webp'),
   fallbackSrc: publicAsset('/placeholders/studio-craft.svg'),
   alt: 'Bridal portrait standing beside heritage sandstone arches in warm afternoon sun',
   title: 'Sandstone & Heritage',
@@ -104,7 +104,7 @@ export const HOME_STUDIO_PHOTO = {
 
 export const STUDIO_CRAFT_PLACEHOLDER = {
   id: 'studio-craft-01',
-  src: publicAsset('/studio-media/full/dsc-2094.webp'),
+  src: publicAsset('/studio-media/thumb/dsc-2094.webp'),
   fallbackSrc: publicAsset('/placeholders/studio-craft.svg'),
   alt: 'Golden backlit Indian bridal profile framed inside embroidered dupatta',
   aspectRatio: '4/5',
