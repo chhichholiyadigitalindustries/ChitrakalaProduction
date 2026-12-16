@@ -7,6 +7,7 @@ export default function SectionHeader({
 }) {
   return (
     <div
+      className="section-header-animated"
       style={{
         display: 'grid',
         gap: '1.15rem',

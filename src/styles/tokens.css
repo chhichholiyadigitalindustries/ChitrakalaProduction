@@ -44,7 +44,9 @@
 
   /* Motion */
   --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-silk: cubic-bezier(0.16, 1, 0.3, 1);
   --duration-fast: 240ms;
   --duration-base: 520ms;
   --duration-slow: 820ms;
+  --duration-cinematic: 1150ms;
 }

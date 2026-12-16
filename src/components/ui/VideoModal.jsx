@@ -3,16 +3,43 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 export default function VideoModal({ film, onClose }) {
   const panelRef = useRef(null);
   const videoRef = useRef(null);
+  const closeTimerRef = useRef(null);
 
   const [videoError, setVideoError] = useState(false);
   const [isBuffering, setIsBuffering] = useState(true);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isClosing, setIsClosing] = useState(false);
+
+  const requestClose = useCallback(() => {
+    if (isClosing) return;
+    if (videoRef.current && !videoRef.current.paused) {
+      videoRef.current.pause();
+    }
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      onClose();
+      return;
+    }
+    setIsClosing(true);
+    closeTimerRef.current = window.setTimeout(() => {
+      setIsClosing(false);
+      onClose();
+    }, 210);
+  }, [isClosing, onClose]);
 
   useEffect(() => {
     setVideoError(false);
     setIsBuffering(true);
     setIsPlaying(false);
+    setIsClosing(false);
+    return () => {
+      if (closeTimerRef.current) {
+        window.clearTimeout(closeTimerRef.current);
+      }
+    };
   }, [film]);
 
   const togglePlay = useCallback(() => {
@@ -57,7 +84,7 @@ export default function VideoModal({ film, onClose }) {
         if (document.fullscreenElement && document.exitFullscreen) {
           document.exitFullscreen().catch(() => {});
         } else {
-          onClose();
+          requestClose();
         }
       } else if (
         event.key === ' ' &&
@@ -79,17 +106,17 @@ export default function VideoModal({ film, onClose }) {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [film, onClose, togglePlay, toggleFullscreen]);
+  }, [film, requestClose, togglePlay, toggleFullscreen]);
 
   if (!film) return null;
 
   return (
     <div
-      className="modal-backdrop"
+      className={`modal-backdrop ${isClosing ? 'modal-backdrop--closing' : ''}`}
       role="dialog"
       aria-modal="true"
       aria-label={film.title}
-      onClick={onClose}
+      onClick={requestClose}
     >
       <div
         ref={panelRef}
@@ -126,7 +153,7 @@ export default function VideoModal({ film, onClose }) {
             <button
               type="button"
               className="modal-btn"
-              onClick={onClose}
+              onClick={requestClose}
               aria-label="Close video player"
             >
               Close

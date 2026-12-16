@@ -162,7 +162,12 @@ export default function PortfolioPage() {
                     : ASYMMETRIC_SLOTS[idx % ASYMMETRIC_SLOTS.length];
 
                 return (
-                  <Reveal key={album.id} delay={idx * 65} className={slotClass}>
+                  <Reveal
+                    key={album.id}
+                    delay={Math.min(idx * 65, 260)}
+                    variant={idx % 2 === 0 ? 'clip' : 'soft'}
+                    className={slotClass}
+                  >
                     <article className="album-card">
                       <Link
                         to={`/portfolio/${album.slug}`}

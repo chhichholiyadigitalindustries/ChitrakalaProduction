@@ -44,11 +44,14 @@
 .brand-signature__monogram {
   color: var(--text-ivory);
   flex-shrink: 0;
-  transition: color var(--duration-fast) var(--ease-editorial);
+  transition:
+    color var(--duration-fast) var(--ease-editorial),
+    transform 360ms var(--ease-editorial);
 }
 
 .brand-link:hover .brand-signature__monogram {
   color: var(--accent-champagne);
+  transform: scale(1.04);
 }
 
 .brand-mark {
@@ -141,13 +144,18 @@
   transition:
     background-color var(--duration-fast) var(--ease-editorial),
     border-color var(--duration-fast) var(--ease-editorial),
-    color var(--duration-fast) var(--ease-editorial);
+    color var(--duration-fast) var(--ease-editorial),
+    transform 180ms var(--ease-editorial);
 }
 
 .header-cta:hover {
   background-color: var(--bg-ivory);
   border-color: var(--bg-ivory);
   color: var(--text-dark);
+}
+
+.header-cta:active {
+  transform: scale(0.982);
 }
 
 @media (min-width: 960px) {
@@ -170,6 +178,18 @@
   text-transform: uppercase;
   cursor: pointer;
   z-index: 60;
+  transition:
+    border-color var(--duration-fast) var(--ease-editorial),
+    background-color var(--duration-fast) var(--ease-editorial),
+    transform 180ms var(--ease-editorial);
+}
+
+.menu-toggle:hover {
+  border-color: var(--accent-champagne-soft);
+}
+
+.menu-toggle:active {
+  transform: scale(0.97);
 }
 
 @media (min-width: 960px) {
@@ -189,7 +209,7 @@
   padding: calc(var(--header-height) + 2.5rem) var(--gutter) 2.5rem;
   opacity: 0;
   pointer-events: none;
-  transition: opacity var(--duration-base) var(--ease-editorial);
+  transition: opacity 420ms var(--ease-editorial);
 }
 
 .nav-drawer--open {
@@ -219,12 +239,33 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  transition: color var(--duration-fast) var(--ease-editorial);
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+  transition:
+    color var(--duration-fast) var(--ease-editorial),
+    border-color var(--duration-fast) var(--ease-editorial),
+    opacity 460ms var(--ease-editorial),
+    transform 520ms var(--ease-editorial);
 }
+
+.nav-drawer--open .nav-drawer__link {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.nav-drawer--open .nav-drawer__link:nth-child(1) { transition-delay: 50ms; }
+.nav-drawer--open .nav-drawer__link:nth-child(2) { transition-delay: 95ms; }
+.nav-drawer--open .nav-drawer__link:nth-child(3) { transition-delay: 140ms; }
+.nav-drawer--open .nav-drawer__link:nth-child(4) { transition-delay: 185ms; }
+.nav-drawer--open .nav-drawer__link:nth-child(5) { transition-delay: 230ms; }
 
 .nav-drawer__link--active,
 .nav-drawer__link:hover {
   color: var(--text-ivory);
+}
+
+.nav-drawer__link:active {
+  border-bottom-color: var(--accent-champagne);
 }
 
 .nav-drawer__index {
@@ -239,6 +280,16 @@
   gap: 0.45rem;
   font-size: var(--text-sm);
   color: var(--text-muted);
+  opacity: 0;
+  transform: translate3d(0, 10px, 0);
+  transition:
+    opacity 480ms var(--ease-editorial) 200ms,
+    transform 520ms var(--ease-editorial) 200ms;
+}
+
+.nav-drawer--open .nav-drawer__meta {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
 }
 
 /* Editorial Divider with Monogram */
@@ -258,6 +309,14 @@
   flex: 1;
   height: 1px;
   background-color: var(--border-dark);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 820ms var(--ease-silk);
+}
+
+.editorial-divider.is-visible .editorial-divider__line,
+.reveal.is-visible .editorial-divider__line {
+  transform: scaleX(1);
 }
 
 .surface-ivory .editorial-divider__line,
@@ -267,7 +326,33 @@
 
 .editorial-divider__mark {
   color: var(--accent-champagne);
+  opacity: 0;
+  transform: scale(0.92);
+  transition:
+    opacity 540ms var(--ease-editorial) 180ms,
+    transform 640ms var(--ease-editorial) 180ms;
+}
+
+.editorial-divider.is-visible .editorial-divider__mark,
+.reveal.is-visible .editorial-divider__mark {
   opacity: 0.85;
+  transform: scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-drawer,
+  .nav-drawer__link,
+  .nav-drawer__meta,
+  .editorial-divider__line,
+  .editorial-divider__mark {
+    transition: none;
+    transform: none;
+    opacity: 1;
+  }
+
+  .nav-drawer:not(.nav-drawer--open) {
+    opacity: 0;
+  }
 }
 
 .surface-ivory .editorial-divider__mark,

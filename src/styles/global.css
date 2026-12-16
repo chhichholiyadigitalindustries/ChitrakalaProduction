@@ -231,12 +231,17 @@ a {
   transition:
     background-color var(--duration-fast) var(--ease-editorial),
     border-color var(--duration-fast) var(--ease-editorial),
-    color var(--duration-fast) var(--ease-editorial);
+    color var(--duration-fast) var(--ease-editorial),
+    transform 180ms var(--ease-editorial);
 }
 
 .btn:hover {
   border-color: var(--accent-champagne);
   background-color: var(--accent-champagne-tint);
+}
+
+.btn:active {
+  transform: scale(0.982);
 }
 
 .btn--primary {
@@ -286,12 +291,35 @@ a {
   border-bottom: 1px solid var(--accent-champagne-soft);
   transition:
     color var(--duration-fast) var(--ease-editorial),
-    border-color var(--duration-fast) var(--ease-editorial);
+    border-color var(--duration-fast) var(--ease-editorial),
+    transform var(--duration-fast) var(--ease-editorial);
+}
+
+.link-editorial::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 380ms var(--ease-editorial);
 }
 
 .link-editorial:hover {
   color: var(--accent-champagne);
-  border-bottom-color: var(--accent-champagne);
+  border-bottom-color: transparent;
+}
+
+.link-editorial:hover::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+.link-editorial:active {
+  transform: translateY(1px);
 }
 
 .surface-ivory .link-editorial,
@@ -302,7 +330,7 @@ a {
 .surface-ivory .link-editorial:hover,
 .surface-linen .link-editorial:hover {
   color: var(--accent-antique);
-  border-bottom-color: var(--accent-antique);
+  border-bottom-color: transparent;
 }
 
 /* Section Spacing */
@@ -314,37 +342,104 @@ a {
 @keyframes pageFadeIn {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translate3d(0, 8px, 0);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 
 .page-transition {
-  animation: pageFadeIn 520ms var(--ease-editorial) both;
+  animation: pageFadeIn 460ms var(--ease-editorial) both;
 }
 
 .reveal {
   opacity: 0;
-  transform: translateY(20px);
+  transform: translate3d(0, 20px, 0);
   transition:
     opacity var(--duration-slow) var(--ease-editorial),
     transform var(--duration-slow) var(--ease-editorial);
+  will-change: opacity, transform;
+}
+
+.reveal--fade {
+  transform: none;
+}
+
+.reveal--soft {
+  transform: translate3d(0, 14px, 0) scale(0.986);
+}
+
+.reveal--clip {
+  opacity: 0;
+  transform: translate3d(0, 12px, 0) scale(1.018);
+  clip-path: inset(8% 0 0 0);
+  transition:
+    opacity 880ms var(--ease-silk),
+    transform 980ms var(--ease-silk),
+    clip-path 980ms var(--ease-silk);
+  will-change: opacity, transform, clip-path;
 }
 
 .reveal.is-visible {
   opacity: 1;
-  transform: translateY(0);
+  transform: translate3d(0, 0, 0) scale(1);
+  will-change: auto;
+}
+
+.reveal--clip.is-visible {
+  clip-path: inset(0 0 0 0);
+}
+
+/* Section Header Stagger (safe: only hidden inside an unrevealed .reveal container) */
+.reveal .section-header-animated .eyebrow,
+.reveal .section-header-animated .heading-xl,
+.reveal .section-header-animated .lead {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+  transition:
+    opacity 700ms var(--ease-editorial),
+    transform 760ms var(--ease-editorial);
+}
+
+.reveal .section-header-animated .eyebrow {
+  transition-delay: 0ms;
+}
+
+.reveal .section-header-animated .heading-xl {
+  transition-delay: 85ms;
+}
+
+.reveal .section-header-animated .lead {
+  transition-delay: 165ms;
+}
+
+.reveal.is-visible .section-header-animated .eyebrow,
+.reveal.is-visible .section-header-animated .heading-xl,
+.reveal.is-visible .section-header-animated .lead {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .page-transition,
-  .reveal {
+  .reveal,
+  .reveal--clip,
+  .section-header-animated .eyebrow,
+  .section-header-animated .heading-xl,
+  .section-header-animated .lead {
     animation: none;
     opacity: 1;
     transform: none;
+    clip-path: none;
+    transition: none;
+    will-change: auto;
+  }
+
+  .btn,
+  .link-editorial,
+  .link-editorial::after {
     transition: none;
   }
 }

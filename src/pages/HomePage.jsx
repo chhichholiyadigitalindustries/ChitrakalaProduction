@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { buildPexelsSrcSet, buildPexelsUrl } from '../config/seo';
 import { STUDIO_INFO } from '../config/studio';
@@ -45,6 +45,45 @@ export default function HomePage() {
   const [loadError, setLoadError] = useState(null);
   const [lightboxIndex, setLightboxIndex] = useState(-1);
   const [activeFilm, setActiveFilm] = useState(null);
+  const heroSectionRef = useRef(null);
+  const heroParallaxRef = useRef(null);
+
+  useEffect(() => {
+    if (
+      typeof window === 'undefined' ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return undefined;
+    }
+
+    let rafId = 0;
+
+    const updateParallax = () => {
+      rafId = 0;
+      const sectionEl = heroSectionRef.current;
+      const mediaEl = heroParallaxRef.current;
+      if (!sectionEl || !mediaEl) return;
+
+      const heroHeight = sectionEl.offsetHeight || window.innerHeight;
+      const scrolled = window.scrollY;
+      if (scrolled > heroHeight * 1.25) return;
+
+      const shift = Math.min(Math.max(scrolled * 0.14, 0), 48);
+      mediaEl.style.transform = `translate3d(0, ${shift.toFixed(1)}px, 0)`;
+    };
+
+    const onScroll = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(updateParallax);
+      }
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, []);
 
   const loadHomeContent = useCallback(() => {
     let mounted = true;
@@ -114,51 +153,66 @@ export default function HomePage() {
       />
 
       {/* HERO */}
-      <section className="hero" aria-label="Introduction">
+      <section ref={heroSectionRef} className="hero" aria-label="Introduction">
         <div className="hero__media">
-          {heroMedia && (
-            <picture>
-              <source
-                type="image/webp"
-                srcSet={buildPexelsSrcSet(heroMedia.src, [800, 1200, 1600], 'webp')}
-                sizes="100vw"
-              />
-              <img
-                src={buildPexelsUrl(heroMedia.src, 1600)}
-                alt={heroMedia.alt}
-                width={1600}
-                height={900}
-                loading="eager"
-                decoding="async"
-                fetchPriority="high"
-                onError={(e) => {
-                  if (
-                    heroMedia.fallbackSrc &&
-                    e.currentTarget.src !== heroMedia.fallbackSrc
-                  ) {
-                    e.currentTarget.src = heroMedia.fallbackSrc;
-                  }
-                }}
-              />
-            </picture>
-          )}
+          <div ref={heroParallaxRef} className="hero__media-parallax">
+            {heroMedia && (
+              <picture>
+                <source
+                  type="image/webp"
+                  srcSet={buildPexelsSrcSet(heroMedia.src, [800, 1200, 1600], 'webp')}
+                  sizes="100vw"
+                />
+                <img
+                  src={buildPexelsUrl(heroMedia.src, 1600)}
+                  alt={heroMedia.alt}
+                  width={1600}
+                  height={900}
+                  loading="eager"
+                  decoding="async"
+                  fetchPriority="high"
+                  onError={(e) => {
+                    if (
+                      heroMedia.fallbackSrc &&
+                      e.currentTarget.src !== heroMedia.fallbackSrc
+                    ) {
+                      e.currentTarget.src = heroMedia.fallbackSrc;
+                    }
+                  }}
+                />
+              </picture>
+            )}
+          </div>
         </div>
         <div className="hero__scrim" aria-hidden="true" />
 
         <div className="container hero__content">
           <div className="hero__grid">
             <div>
-              <span className="eyebrow">{STUDIO_INFO.name}</span>
+              <span className="eyebrow hero__eyebrow-in">
+                {STUDIO_INFO.name}
+              </span>
               <h1 className="heading-hero hero__title">
-                We capture what words{' '}
-                <span className="italic-accent">cannot express.</span>
+                <span className="hero__line-mask">
+                  <span className="hero__line hero__line--1">
+                    We capture what words
+                  </span>
+                </span>
+                <span className="hero__line-mask">
+                  <span className="hero__line hero__line--2 italic-accent">
+                    cannot express.
+                  </span>
+                </span>
               </h1>
-              <p className="hero__tagline">
+              <p className="hero__tagline hero__tagline-in">
                 {STUDIO_INFO.extendedCategory} · {STUDIO_INFO.location.city},{' '}
                 {STUDIO_INFO.location.state}
               </p>
 
-              <a href="#studio-visual-intro" className="hero__scroll">
+              <a
+                href="#studio-visual-intro"
+                className="hero__scroll hero__scroll-in"
+              >
                 <span className="hero__scroll-track" aria-hidden="true">
                   <span className="hero__scroll-drop" />
                 </span>
@@ -166,7 +220,7 @@ export default function HomePage() {
               </a>
             </div>
 
-            <div className="hero__aside">
+            <div className="hero__aside hero__aside-in">
               <p className="lead">
                 Weddings photographed and filmed with patience, natural light,
                 and respect for every family ritual.
@@ -219,7 +273,11 @@ export default function HomePage() {
 
             <div className="intro-diptych__visuals">
               {introDiptych.map((frame, idx) => (
-                <Reveal key={frame.id} delay={idx * 110}>
+                <Reveal
+                  key={frame.id}
+                  delay={idx * 110}
+                  variant={idx === 0 ? 'clip' : 'soft'}
+                >
                   <EditorialFrame
                     src={frame.src}
                     fallbackSrc={frame.fallbackSrc}
@@ -271,7 +329,7 @@ export default function HomePage() {
           )}
 
           {featuredAlbum && (
-            <Reveal>
+            <Reveal variant="clip">
               <div className="featured-album-panel">
                 <Link
                   to={`/portfolio/${featuredAlbum.slug}`}
@@ -330,6 +388,7 @@ export default function HomePage() {
                   <Reveal
                     key={story.id}
                     delay={idx * 85}
+                    variant={idx % 2 === 0 ? 'clip' : 'soft'}
                     className={`story-slot--${idx}`}
                   >
                     <EditorialFrame
@@ -353,7 +412,7 @@ export default function HomePage() {
       <section className="section surface-ivory">
         <div className="container">
           <div className="philosophy-split">
-            <Reveal>
+            <Reveal variant="clip">
               {philosophyPhoto && (
                 <EditorialFrame
                   src={philosophyPhoto.src}
@@ -367,7 +426,7 @@ export default function HomePage() {
               )}
             </Reveal>
 
-            <Reveal delay={110}>
+            <Reveal delay={110} variant="fade">
               <div style={{ display: 'grid', gap: '2rem' }}>
                 <span className="eyebrow">III · Human Presence</span>
                 <blockquote className="philosophy-quote">
@@ -428,7 +487,7 @@ export default function HomePage() {
           </Reveal>
 
           {featuredFilm && (
-            <Reveal>
+            <Reveal variant="clip">
               <FilmPreviewFrame
                 film={featuredFilm}
                 featured
@@ -487,7 +546,7 @@ export default function HomePage() {
               </div>
             </Reveal>
 
-            <Reveal delay={110}>
+            <Reveal delay={110} variant="clip">
               {studioPhoto && (
                 <EditorialFrame
                   src={studioPhoto.src}
@@ -507,11 +566,13 @@ export default function HomePage() {
       {testimonials.length > 0 && (
         <section className="section surface-charcoal">
           <div className="container">
-            <SectionHeader
-              eyebrow="Notes"
-              title="Words from"
-              italicWord="our families"
-            />
+            <Reveal>
+              <SectionHeader
+                eyebrow="Notes"
+                title="Words from"
+                italicWord="our families"
+              />
+            </Reveal>
             <div className="pillars-grid" style={{ marginTop: '2.5rem' }}>
               {testimonials.map((t) => (
                 <blockquote key={t.id} className="pillar-card" style={{ margin: 0 }}>
@@ -530,7 +591,7 @@ export default function HomePage() {
           className="container container--narrow"
           style={{ textAlign: 'center' }}
         >
-          <Reveal>
+          <Reveal variant="soft">
             <div
               style={{
                 display: 'grid',

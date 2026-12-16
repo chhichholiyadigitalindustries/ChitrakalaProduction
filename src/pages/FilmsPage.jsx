@@ -156,7 +156,11 @@ export default function FilmsPage() {
                       }`}
                     >
                       {groupFilms.map((film, idx) => (
-                        <Reveal key={film.id} delay={idx * 80}>
+                        <Reveal
+                          key={film.id}
+                          delay={idx * 85}
+                          variant={isCinemaLead ? 'clip' : 'soft'}
+                        >
                           <FilmPreviewFrame
                             film={film}
                             featured={isCinemaLead}

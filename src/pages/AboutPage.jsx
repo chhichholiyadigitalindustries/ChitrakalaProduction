@@ -84,7 +84,7 @@ export default function AboutPage() {
       <section className="section surface-charcoal">
         <div className="container">
           <div className="manifesto-grid">
-            <Reveal>
+            <Reveal variant="clip">
               {craftMedia && (
                 <EditorialFrame
                   src={craftMedia.src}
@@ -146,7 +146,7 @@ export default function AboutPage() {
             style={{ marginTop: '3.25rem' }}
           >
             {CREATIVE_PILLARS.map((pillar, index) => (
-              <Reveal key={pillar.number} delay={index * 90}>
+              <Reveal key={pillar.number} delay={index * 90} variant="soft">
                 <article className="pillar-card">
                   <span className="service-row__num">{pillar.number}</span>
                   <h3 className="heading-md">{pillar.title}</h3>
@@ -165,7 +165,11 @@ export default function AboutPage() {
             style={{ marginTop: '2.5rem' }}
           >
             {editorialGallery.map((frame, idx) => (
-              <Reveal key={frame.id} delay={idx * 90}>
+              <Reveal
+                key={frame.id}
+                delay={idx * 90}
+                variant={idx % 2 === 0 ? 'clip' : 'soft'}
+              >
                 <EditorialFrame
                   src={frame.src}
                   fallbackSrc={frame.fallbackSrc}
@@ -195,7 +199,11 @@ export default function AboutPage() {
 
           <div className="services-index" style={{ marginTop: '3rem' }}>
             {services.map((service, index) => (
-              <Reveal key={service.id} delay={index * 35}>
+              <Reveal
+                key={service.id}
+                delay={Math.min(index * 45, 220)}
+                variant="fade"
+              >
                 <div className="service-row">
                   <span className="service-row__num">
                     {String(index + 1).padStart(2, '0')}

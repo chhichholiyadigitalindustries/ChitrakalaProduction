@@ -11,10 +11,39 @@ export default function LightboxModal({
   const panelRef = useRef(null);
   const touchStartX = useRef(null);
   const touchDeltaX = useRef(0);
+  const closeTimerRef = useRef(null);
 
   const [imgSrc, setImgSrc] = useState('');
   const [imgLoaded, setImgLoaded] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isClosing, setIsClosing] = useState(false);
+
+  const requestClose = useCallback(() => {
+    if (isClosing) return;
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      onClose();
+      return;
+    }
+    setIsClosing(true);
+    closeTimerRef.current = window.setTimeout(() => {
+      setIsClosing(false);
+      onClose();
+    }, 210);
+  }, [isClosing, onClose]);
+
+  useEffect(() => {
+    if (!isOpen) {
+      setIsClosing(false);
+    }
+    return () => {
+      if (closeTimerRef.current) {
+        window.clearTimeout(closeTimerRef.current);
+      }
+    };
+  }, [isOpen]);
 
   useEffect(() => {
     if (item) {
@@ -65,7 +94,7 @@ export default function LightboxModal({
         if (document.fullscreenElement && document.exitFullscreen) {
           document.exitFullscreen().catch(() => {});
         } else {
-          onClose();
+          requestClose();
         }
       } else if (event.key === 'ArrowLeft') {
         goPrev();
@@ -88,7 +117,15 @@ export default function LightboxModal({
       document.body.style.overflow = previousOverflow;
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isOpen, goPrev, goNext, items.length, onChangeIndex, onClose, toggleFullscreen]);
+  }, [
+    isOpen,
+    goPrev,
+    goNext,
+    items.length,
+    onChangeIndex,
+    requestClose,
+    toggleFullscreen,
+  ]);
 
   if (!item) return null;
 
@@ -118,11 +155,11 @@ export default function LightboxModal({
 
   return (
     <div
-      className="modal-backdrop"
+      className={`modal-backdrop ${isClosing ? 'modal-backdrop--closing' : ''}`}
       role="dialog"
       aria-modal="true"
       aria-label={item.title}
-      onClick={onClose}
+      onClick={requestClose}
     >
       <div
         ref={panelRef}
@@ -175,7 +212,7 @@ export default function LightboxModal({
             <button
               type="button"
               className="modal-btn"
-              onClick={onClose}
+              onClick={requestClose}
               aria-label="Close lightbox"
             >
               Close

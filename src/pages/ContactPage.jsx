@@ -184,7 +184,7 @@ export default function ContactPage() {
               </div>
             </Reveal>
 
-            <Reveal delay={100}>
+            <Reveal delay={100} variant="soft">
               <form
                 className="contact-form"
                 onSubmit={handleSubmit}

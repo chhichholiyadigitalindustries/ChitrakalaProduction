@@ -80,7 +80,9 @@ export default function EditorialFrame({
       {onSelect && (
         <div className="editorial-frame__hover" aria-hidden="true">
           <span className="editorial-frame__hover-cta">Open Plate</span>
-          <span className="editorial-frame__hover-cta">↗</span>
+          <span className="editorial-frame__hover-cta editorial-frame__hover-arrow">
+            ↗
+          </span>
         </div>
       )}
     </div>

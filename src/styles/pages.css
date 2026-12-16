@@ -58,7 +58,13 @@
 }
 
 .editorial-frame--interactive:hover .editorial-frame__img.is-loaded {
-  transform: scale(1.045);
+  transform: scale(1.042);
+}
+
+@media (hover: none) {
+  .editorial-frame--interactive:active .editorial-frame__img.is-loaded {
+    transform: scale(1.028);
+  }
 }
 
 .editorial-frame__hover {
@@ -90,6 +96,23 @@
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--text-ivory);
+  transform: translate3d(0, 6px, 0);
+  transition: transform 420ms var(--ease-editorial);
+}
+
+.editorial-frame--interactive:hover .editorial-frame__hover-cta,
+.editorial-frame--interactive:focus-visible .editorial-frame__hover-cta {
+  transform: translate3d(0, 0, 0);
+}
+
+.editorial-frame__hover-arrow {
+  display: inline-block;
+  transition: transform 360ms var(--ease-editorial) 40ms;
+}
+
+.editorial-frame--interactive:hover .editorial-frame__hover-arrow,
+.editorial-frame--interactive:focus-visible .editorial-frame__hover-arrow {
+  transform: translate3d(3px, -3px, 0);
 }
 
 .editorial-frame__badge {
@@ -240,10 +263,48 @@
   background-color: var(--bg-obsidian);
 }
 
+@keyframes heroPhotoReveal {
+  from {
+    transform: scale(1.06);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes heroTextRise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 105%, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes heroFadeUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
 .hero__media {
   position: absolute;
   inset: 0;
   z-index: 0;
+  overflow: hidden;
+}
+
+.hero__media-parallax {
+  position: absolute;
+  inset: -6% 0;
+  will-change: transform;
 }
 
 .hero__media img {
@@ -252,6 +313,43 @@
   object-fit: cover;
   object-position: center 24%;
   opacity: 0.8;
+  animation: heroPhotoReveal 1250ms var(--ease-silk) both;
+}
+
+.hero__line-mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.06em;
+  margin-bottom: -0.06em;
+}
+
+.hero__line {
+  display: block;
+  animation: heroTextRise 760ms var(--ease-editorial) both;
+}
+
+.hero__line--1 {
+  animation-delay: 90ms;
+}
+
+.hero__line--2 {
+  animation-delay: 200ms;
+}
+
+.hero__eyebrow-in {
+  animation: heroFadeUp 580ms var(--ease-editorial) 20ms both;
+}
+
+.hero__tagline-in {
+  animation: heroFadeUp 620ms var(--ease-editorial) 300ms both;
+}
+
+.hero__aside-in {
+  animation: heroFadeUp 660ms var(--ease-editorial) 260ms both;
+}
+
+.hero__scroll-in {
+  animation: heroFadeUp 680ms var(--ease-editorial) 400ms both;
 }
 
 .hero__scrim {
@@ -499,6 +597,14 @@
   gap: 1rem;
   padding-block: 0.85rem;
   border-bottom: 1px solid var(--border-light);
+  transition:
+    border-color var(--duration-fast) var(--ease-editorial),
+    padding-left var(--duration-fast) var(--ease-editorial);
+}
+
+.disciplines-compact__item:hover {
+  border-bottom-color: var(--accent-antique);
+  padding-left: 0.35rem;
 }
 
 .disciplines-compact__title {
@@ -551,7 +657,9 @@
   gap: 1.25rem;
   padding-block: 1.55rem;
   border-bottom: 1px solid var(--border-dark);
-  transition: border-color var(--duration-fast) var(--ease-editorial);
+  transition:
+    border-color var(--duration-fast) var(--ease-editorial),
+    padding-left var(--duration-fast) var(--ease-editorial);
 }
 
 .surface-ivory .service-row {
@@ -560,6 +668,7 @@
 
 .service-row:hover {
   border-bottom-color: var(--accent-champagne);
+  padding-left: 0.45rem;
 }
 
 .service-row__num {
@@ -644,6 +753,18 @@
   display: grid;
   gap: 1.45rem;
   max-width: 78ch;
+}
+
+.page-hero__inner > .eyebrow {
+  animation: heroFadeUp 560ms var(--ease-editorial) 20ms both;
+}
+
+.page-hero__inner > .heading-hero {
+  animation: heroFadeUp 680ms var(--ease-editorial) 90ms both;
+}
+
+.page-hero__inner > .lead {
+  animation: heroFadeUp 680ms var(--ease-editorial) 180ms both;
 }
 
 /* =========================================================
@@ -766,6 +887,14 @@
   text-transform: uppercase;
   color: var(--accent-champagne);
   margin-bottom: 1.75rem;
+  transition:
+    color var(--duration-fast) var(--ease-editorial),
+    transform var(--duration-fast) var(--ease-editorial);
+}
+
+.album-back-link:hover {
+  color: var(--text-ivory);
+  transform: translate3d(-4px, 0, 0);
 }
 
 .album-meta-strip {
@@ -893,7 +1022,8 @@
   transition:
     color var(--duration-fast) var(--ease-editorial),
     border-color var(--duration-fast) var(--ease-editorial),
-    background-color var(--duration-fast) var(--ease-editorial);
+    background-color var(--duration-fast) var(--ease-editorial),
+    transform 160ms var(--ease-editorial);
 }
 
 .filter-tab:hover {
@@ -901,10 +1031,19 @@
   border-color: var(--border-dark-strong);
 }
 
+.filter-tab:active {
+  transform: scale(0.975);
+}
+
 .filter-tab--active {
   background-color: var(--bg-ivory);
   border-color: var(--bg-ivory);
   color: var(--text-dark);
+}
+
+.filter-tab--active:hover {
+  color: var(--text-dark);
+  border-color: var(--bg-ivory);
 }
 
 .portfolio-masonry {
@@ -1040,15 +1179,29 @@
   place-items: center;
   color: var(--text-ivory);
   transition:
-    transform var(--duration-fast) var(--ease-editorial),
+    transform 340ms var(--ease-editorial),
     border-color var(--duration-fast) var(--ease-editorial),
     background-color var(--duration-fast) var(--ease-editorial);
 }
 
-.film-preview-trigger:hover .film-play-cue {
-  transform: scale(1.07);
+.film-play-cue svg {
+  transition: transform 300ms var(--ease-editorial);
+}
+
+.film-preview-trigger:hover .film-play-cue,
+.film-preview-trigger:focus-visible .film-play-cue {
+  transform: scale(1.08);
   border-color: var(--accent-champagne);
   background-color: rgba(200, 179, 147, 0.24);
+}
+
+.film-preview-trigger:hover .film-play-cue svg,
+.film-preview-trigger:focus-visible .film-play-cue svg {
+  transform: translate3d(1.5px, 0, 0);
+}
+
+.film-preview-trigger:active .film-play-cue {
+  transform: scale(0.98);
 }
 
 .film-meta-row {
@@ -1162,6 +1315,26 @@
 /* =========================================================
    Lightbox & Video Player Modals
    ========================================================= */
+@keyframes modalBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modalPanelIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -1171,6 +1344,13 @@
   align-items: center;
   justify-content: center;
   padding: clamp(0.85rem, 3vw, 2.5rem);
+  animation: modalBackdropIn 260ms var(--ease-editorial) both;
+  transition: opacity 220ms var(--ease-editorial);
+}
+
+.modal-backdrop--closing {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .modal-panel {
@@ -1184,6 +1364,15 @@
   padding: clamp(1rem, 2.8vw, 1.85rem);
   display: grid;
   gap: 1.15rem;
+  animation: modalPanelIn 360ms var(--ease-editorial) both;
+  transition:
+    opacity 220ms var(--ease-editorial),
+    transform 220ms var(--ease-editorial);
+}
+
+.modal-backdrop--closing .modal-panel {
+  opacity: 0;
+  transform: translate3d(0, 10px, 0) scale(0.985);
 }
 
 .modal-panel--fullscreen {
@@ -1223,12 +1412,17 @@
   cursor: pointer;
   transition:
     border-color var(--duration-fast) var(--ease-editorial),
-    color var(--duration-fast) var(--ease-editorial);
+    color var(--duration-fast) var(--ease-editorial),
+    transform 160ms var(--ease-editorial);
 }
 
 .modal-btn:hover {
   border-color: var(--accent-champagne);
   color: var(--accent-champagne);
+}
+
+.modal-btn:active {
+  transform: scale(0.97);
 }
 
 .modal-media {
@@ -1253,7 +1447,10 @@
   width: auto;
   object-fit: contain;
   opacity: 0;
-  transition: opacity 320ms var(--ease-editorial);
+  transform: scale(0.988);
+  transition:
+    opacity 360ms var(--ease-editorial),
+    transform 460ms var(--ease-editorial);
 }
 
 .modal-panel--fullscreen .modal-media__img {
@@ -1262,6 +1459,7 @@
 
 .modal-media__img.is-loaded {
   opacity: 1;
+  transform: scale(1);
 }
 
 .modal-loading-label {
@@ -1289,4 +1487,34 @@
   height: 100%;
   object-fit: contain;
   background-color: #000;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__media img,
+  .hero__line,
+  .hero__eyebrow-in,
+  .hero__tagline-in,
+  .hero__aside-in,
+  .hero__scroll-in,
+  .page-hero__inner > .eyebrow,
+  .page-hero__inner > .heading-hero,
+  .page-hero__inner > .lead,
+  .albums-editorial-grid,
+  .modal-backdrop,
+  .modal-panel {
+    animation: none;
+    transform: none;
+  }
+
+  .hero__media-parallax,
+  .editorial-frame__img,
+  .editorial-frame__hover-cta,
+  .editorial-frame__hover-arrow,
+  .modal-media__img,
+  .film-play-cue,
+  .film-play-cue svg {
+    transition: none;
+    transform: none;
+    will-change: auto;
+  }
 }

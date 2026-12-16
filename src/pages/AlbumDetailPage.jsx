@@ -186,7 +186,7 @@ export default function AlbumDetailPage() {
 
       <section className="section surface-charcoal" style={{ paddingBottom: '2.5rem' }}>
         <div className="container">
-          <Reveal>
+          <Reveal variant="clip">
             <EditorialFrame
               src={album.coverImage.fullSrc}
               fallbackSrc={album.coverImage.fallbackSrc}
@@ -215,7 +215,8 @@ export default function AlbumDetailPage() {
               {album.photos.map((photo, idx) => (
                 <Reveal
                   key={photo.id}
-                  delay={Math.min(idx * 65, 220)}
+                  delay={Math.min((idx % 4) * 70, 210)}
+                  variant={idx % 4 === 0 || idx % 4 === 3 ? 'clip' : 'soft'}
                   className={`album-photo--${idx % 4}`}
                 >
                   <EditorialFrame
@@ -242,7 +243,7 @@ export default function AlbumDetailPage() {
                 borderTop: '1px solid var(--border-dark)',
               }}
             >
-              <Reveal>
+              <Reveal variant="clip">
                 <span className="eyebrow" style={{ marginBottom: '1.25rem' }}>
                   Companion Wedding Film
                 </span>
