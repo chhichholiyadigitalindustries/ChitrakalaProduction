@@ -36,6 +36,77 @@ export function buildPexelsSrcSet(rawUrl, widths = [600, 1000, 1400], format) {
     .join(', ');
 }
 
+const STUDIO_MEDIA_SLUG_RE =
+  /^(?:\/[^/]+)?\/studio-media\/(?:full|thumb|sm)\/([^/?#]+)\.webp$/i;
+
+/**
+ * Extracts clean responsive WebP and AVIF variants for local studio photographs
+ * so mobile and desktop viewports download appropriately sized plates.
+ */
+export function buildStudioMediaSources(rawUrl) {
+  if (!rawUrl || typeof rawUrl !== 'string') return null;
+  const match = rawUrl.trim().match(STUDIO_MEDIA_SLUG_RE);
+  if (!match) return null;
+  const slug = match[1];
+
+  const smWebp = publicAsset(`/studio-media/sm/${slug}.webp`);
+  const thumbWebp = publicAsset(`/studio-media/thumb/${slug}.webp`);
+  const fullWebp = publicAsset(`/studio-media/full/${slug}.webp`);
+  const fullAvif = publicAsset(`/studio-media/avif/full/${slug}.avif`);
+
+  const avifSrcSet =
+    slug === '5d3a1630'
+      ? `${publicAsset('/studio-media/avif/sm/5d3a1630.avif')} 520w, ${publicAsset(
+          '/studio-media/avif/thumb/5d3a1630.avif'
+        )} 920w, ${fullAvif} 1680w`
+      : undefined;
+
+  return {
+    slug,
+    smWebp,
+    thumbWebp,
+    fullWebp,
+    fullAvif,
+    avifSrcSet,
+    webpSrcSet: `${smWebp} 520w, ${thumbWebp} 920w, ${fullWebp} 1680w`,
+  };
+}
+
+/**
+ * Resolves unified responsive <picture> sources for local studio media, Pexels
+ * samples, or optional Supabase transform endpoints without altering originals.
+ */
+export function buildResponsiveImageSources(
+  rawUrl,
+  { widths = [520, 920, 1400] } = {}
+) {
+  const studio = buildStudioMediaSources(rawUrl);
+  if (studio) {
+    return {
+      avifSrcSet: studio.avifSrcSet,
+      webpSrcSet: studio.webpSrcSet,
+      fullAvif: studio.fullAvif,
+      fallbackSrc: rawUrl.includes('/full/') ? studio.fullWebp : studio.thumbWebp,
+    };
+  }
+
+  if (rawUrl && rawUrl.includes('images.pexels.com')) {
+    return {
+      avifSrcSet: undefined,
+      webpSrcSet: buildPexelsSrcSet(rawUrl, widths, 'webp'),
+      fullAvif: undefined,
+      fallbackSrc: buildPexelsUrl(rawUrl, widths[widths.length - 1]),
+    };
+  }
+
+  return {
+    avifSrcSet: undefined,
+    webpSrcSet: undefined,
+    fullAvif: undefined,
+    fallbackSrc: rawUrl,
+  };
+}
+
 /**
  * Builds verified JSON-LD structured data without inventing ratings,
  * reviews, business hours, awards, or founding dates.

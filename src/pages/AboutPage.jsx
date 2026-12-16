@@ -87,10 +87,10 @@ export default function AboutPage() {
                   fallbackSrc={craftMedia.fallbackSrc}
                   alt={craftMedia.alt}
                   aspectRatio={craftMedia.aspectRatio}
+                  sizes="(max-width: 900px) 92vw, 46vw"
                   isPlaceholder={craftMedia.isPlaceholder}
                   title="Textiles, Light & Stillness"
                   meta="Studio Study · Placeholder"
-                  eager
                 />
               )}
             </Reveal>

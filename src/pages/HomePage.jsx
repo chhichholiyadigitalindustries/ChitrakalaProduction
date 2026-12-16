@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { buildPexelsSrcSet, buildPexelsUrl } from '../config/seo';
+import { buildResponsiveImageSources } from '../config/seo';
 import { STUDIO_INFO } from '../config/studio';
 import {
   FEATURED_STORIES_PLACEHOLDERS,
@@ -132,6 +132,10 @@ export default function HomePage() {
     return loadHomeContent();
   }, [loadHomeContent]);
 
+  const heroSources = heroMedia
+    ? buildResponsiveImageSources(heroMedia.src, { widths: [520, 920, 1680] })
+    : null;
+
   return (
     <>
       <PageMeta
@@ -145,16 +149,25 @@ export default function HomePage() {
           <div ref={heroParallaxRef} className="hero__media-parallax">
             {heroMedia && (
               <picture>
-                <source
-                  type="image/webp"
-                  srcSet={buildPexelsSrcSet(heroMedia.src, [800, 1200, 1600], 'webp')}
-                  sizes="100vw"
-                />
+                {heroSources?.avifSrcSet && (
+                  <source
+                    type="image/avif"
+                    srcSet={heroSources.avifSrcSet}
+                    sizes="100vw"
+                  />
+                )}
+                {heroSources?.webpSrcSet && (
+                  <source
+                    type="image/webp"
+                    srcSet={heroSources.webpSrcSet}
+                    sizes="100vw"
+                  />
+                )}
                 <img
-                  src={buildPexelsUrl(heroMedia.src, 1600)}
+                  src={heroSources?.fallbackSrc || heroMedia.src}
                   alt={heroMedia.alt}
-                  width={1600}
-                  height={900}
+                  width={1680}
+                  height={1111}
                   loading="eager"
                   decoding="async"
                   fetchPriority="high"
@@ -272,6 +285,7 @@ export default function HomePage() {
                     title={frame.title}
                     meta={frame.meta}
                     aspectRatio={frame.aspectRatio}
+                    sizes="(max-width: 640px) 92vw, 30vw"
                     isPlaceholder={frame.isPlaceholder}
                   />
                 </Reveal>
@@ -327,6 +341,7 @@ export default function HomePage() {
                     fallbackSrc={featuredAlbum.coverImage.fallbackSrc}
                     alt={featuredAlbum.coverImage.alt}
                     aspectRatio="3/2"
+                    sizes="(max-width: 920px) 92vw, 56vw"
                     isPlaceholder={featuredAlbum.isPlaceholder}
                   />
                 </Link>

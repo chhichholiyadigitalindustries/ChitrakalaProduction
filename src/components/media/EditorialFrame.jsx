@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { buildPexelsSrcSet, buildPexelsUrl } from '../../config/seo';
+import { useEffect, useRef, useState } from 'react';
+import { buildResponsiveImageSources } from '../../config/seo';
 
 const RATIO_CLASS_MAP = {
   '4/5': 'editorial-frame--ratio-4-5',
@@ -9,9 +9,9 @@ const RATIO_CLASS_MAP = {
 };
 
 const INTRINSIC_DIMENSIONS = {
-  '4/5': { width: 1200, height: 1500 },
-  '3/2': { width: 1200, height: 800 },
-  '16/9': { width: 1600, height: 900 },
+  '4/5': { width: 920, height: 1150 },
+  '3/2': { width: 920, height: 613 },
+  '16/9': { width: 1200, height: 675 },
   '21/9': { width: 1680, height: 720 },
 };
 
@@ -23,26 +23,34 @@ export default function EditorialFrame({
   meta,
   subcaption,
   aspectRatio = '4/5',
-  sizes = '(max-width: 768px) 100vw, 50vw',
+  sizes = '(max-width: 640px) 92vw, (max-width: 1024px) 48vw, 44vw',
   isPlaceholder = false,
   eager = false,
+  priority = false,
   onSelect,
   className = '',
 }) {
+  const imgRef = useRef(null);
   const [loaded, setLoaded] = useState(false);
   const [useFallback, setUseFallback] = useState(false);
 
   useEffect(() => {
     setUseFallback(false);
-    setLoaded(false);
+    const imgEl = imgRef.current;
+    if (imgEl && imgEl.complete && imgEl.naturalWidth > 0) {
+      setLoaded(true);
+    } else {
+      setLoaded(false);
+    }
   }, [src]);
 
   const ratioClass = RATIO_CLASS_MAP[aspectRatio] || 'editorial-frame--ratio-4-5';
   const dims = INTRINSIC_DIMENSIONS[aspectRatio] || INTRINSIC_DIMENSIONS['4/5'];
   const activeSrc = useFallback && fallbackSrc ? fallbackSrc : src;
-  const webpSrcSet =
-    !useFallback ? buildPexelsSrcSet(src, [600, 1000, 1400], 'webp') : undefined;
-  const jpgSrc = !useFallback ? buildPexelsUrl(src, 1200) : activeSrc;
+  const responsive = !useFallback
+    ? buildResponsiveImageSources(src, { widths: [520, 920, 1400] })
+    : null;
+  const imgSrc = useFallback ? activeSrc : responsive?.fallbackSrc || activeSrc;
 
   const frameBody = (
     <div
@@ -55,17 +63,29 @@ export default function EditorialFrame({
         <span className="editorial-frame__badge">Temporary Placeholder</span>
       )}
       <picture>
-        {webpSrcSet && (
-          <source type="image/webp" srcSet={webpSrcSet} sizes={sizes} />
+        {responsive?.avifSrcSet && (
+          <source
+            type="image/avif"
+            srcSet={responsive.avifSrcSet}
+            sizes={sizes}
+          />
+        )}
+        {responsive?.webpSrcSet && (
+          <source
+            type="image/webp"
+            srcSet={responsive.webpSrcSet}
+            sizes={sizes}
+          />
         )}
         <img
-          src={jpgSrc}
+          ref={imgRef}
+          src={imgSrc}
           alt={alt}
           width={dims.width}
           height={dims.height}
-          loading={eager ? 'eager' : 'lazy'}
+          loading={eager || priority ? 'eager' : 'lazy'}
           decoding="async"
-          fetchPriority={eager ? 'high' : undefined}
+          fetchPriority={priority ? 'high' : undefined}
           onLoad={() => setLoaded(true)}
           onError={() => {
             if (fallbackSrc && !useFallback) {

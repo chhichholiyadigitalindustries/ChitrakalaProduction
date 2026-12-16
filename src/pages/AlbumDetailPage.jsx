@@ -192,6 +192,7 @@ export default function AlbumDetailPage() {
               fallbackSrc={album.coverImage.fallbackSrc}
               alt={album.coverImage.alt}
               aspectRatio="16/9"
+              sizes="(max-width: 640px) 94vw, 90vw"
               isPlaceholder={album.isPlaceholder}
               eager
               onSelect={
@@ -227,6 +228,13 @@ export default function AlbumDetailPage() {
                     meta={`Plate ${String(idx + 1).padStart(2, '0')}`}
                     subcaption={photo.caption}
                     aspectRatio={photo.aspectRatio}
+                    sizes={
+                      idx % 4 === 0
+                        ? '(max-width: 820px) 94vw, 90vw'
+                        : idx % 4 === 3
+                        ? '(max-width: 820px) 94vw, 76vw'
+                        : '(max-width: 820px) 94vw, 46vw'
+                    }
                     isPlaceholder={photo.isPlaceholder}
                     onSelect={() => setLightboxIndex(idx)}
                   />

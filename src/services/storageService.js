@@ -267,6 +267,80 @@ function uploadViaXhrWithProgress({
 }
 
 /**
+ * Compresses oversized uploaded camera photographs client-side into crisp WebP
+ * (max 1800px edge, quality 0.86) to preserve skin tones and sharp details while
+ * preventing multi-megabyte originals from slowing down Supabase Storage delivery.
+ * Skips files that are already lightweight WebP/AVIF assets.
+ */
+async function optimizeImageForUpload(file, bucket) {
+  if (
+    typeof window === 'undefined' ||
+    typeof document === 'undefined' ||
+    !file ||
+    !file.type?.startsWith('image/')
+  ) {
+    return file;
+  }
+
+  const isAlreadyOptimal =
+    (file.type === 'image/webp' || file.type === 'image/avif') &&
+    file.size <= 380 * 1024;
+  if (isAlreadyOptimal) return file;
+
+  const maxEdge =
+    bucket === STORAGE_BUCKETS.WEBSITE_ASSETS ? 1920 : 1800;
+
+  try {
+    const objectUrl = URL.createObjectURL(file);
+    try {
+      const img = await new Promise((resolve, reject) => {
+        const image = new Image();
+        image.onload = () => resolve(image);
+        image.onerror = reject;
+        image.src = objectUrl;
+      });
+
+      const srcW = img.naturalWidth || img.width;
+      const srcH = img.naturalHeight || img.height;
+      if (!srcW || !srcH) return file;
+
+      const longest = Math.max(srcW, srcH);
+      const scale = longest > maxEdge ? maxEdge / longest : 1;
+      const targetW = Math.max(1, Math.round(srcW * scale));
+      const targetH = Math.max(1, Math.round(srcH * scale));
+
+      const canvas = document.createElement('canvas');
+      canvas.width = targetW;
+      canvas.height = targetH;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return file;
+
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(img, 0, 0, targetW, targetH);
+
+      const blob = await new Promise((resolve) =>
+        canvas.toBlob(resolve, 'image/webp', 0.86)
+      );
+
+      if (!blob || blob.size === 0 || blob.size >= file.size) {
+        return file;
+      }
+
+      const stem = (file.name || 'photo').replace(/\.[^.]+$/, '');
+      return new File([blob], `${stem}.webp`, {
+        type: 'image/webp',
+        lastModified: Date.now(),
+      });
+    } finally {
+      URL.revokeObjectURL(objectUrl);
+    }
+  } catch {
+    return file;
+  }
+}
+
+/**
  * Uploads a validated file to Supabase Storage.
  * Emits genuine byte-level progress via XHR when running in browser.
  * Never simulates progress or success; requires live Supabase configuration & active session.
@@ -287,6 +361,11 @@ export async function uploadMediaFile({ bucket, folder, file, onProgress }) {
     };
   }
 
+  const preparedFile =
+    bucket !== STORAGE_BUCKETS.WEDDING_VIDEOS
+      ? await optimizeImageForUpload(file, bucket)
+      : file;
+
   const {
     data: { session },
   } = await supabase.auth.getSession();
@@ -302,7 +381,7 @@ export async function uploadMediaFile({ bucket, folder, file, onProgress }) {
 
   const storagePath = buildUniqueStoragePath({
     folder,
-    fileName: file.name,
+    fileName: preparedFile.name,
   });
 
   const publicCfg = getSupabasePublicConfig();
@@ -318,7 +397,7 @@ export async function uploadMediaFile({ bucket, folder, file, onProgress }) {
       accessToken: session.access_token,
       bucket,
       storagePath,
-      file,
+      file: preparedFile,
       onProgress,
     });
 
@@ -341,10 +420,10 @@ export async function uploadMediaFile({ bucket, folder, file, onProgress }) {
 
   const { error } = await supabase.storage
     .from(bucket)
-    .upload(storagePath, file, {
+    .upload(storagePath, preparedFile, {
       cacheControl: '31536000',
       upsert: false,
-      contentType: file.type || undefined,
+      contentType: preparedFile.type || undefined,
     });
 
   if (error) {

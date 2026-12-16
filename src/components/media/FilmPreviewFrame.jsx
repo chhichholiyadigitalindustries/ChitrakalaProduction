@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { buildPexelsSrcSet, buildPexelsUrl } from '../../config/seo';
+import { buildResponsiveImageSources } from '../../config/seo';
 
 export default function FilmPreviewFrame({
   film,
   featured = false,
+  eager = false,
   cinemaWide = false,
   onOpen,
 }) {
@@ -14,13 +15,17 @@ export default function FilmPreviewFrame({
     setUseFallback(false);
   }, [film]);
 
-  const webpSrcSet = !useFallback
-    ? buildPexelsSrcSet(initialPoster, [640, 1000, 1400], 'webp')
-    : undefined;
-  const jpgSrc =
+  const responsive = !useFallback
+    ? buildResponsiveImageSources(initialPoster, { widths: [520, 920, 1400] })
+    : null;
+  const imgSrc =
     useFallback && film.fallbackPoster
       ? film.fallbackPoster
-      : buildPexelsUrl(initialPoster, 1200);
+      : responsive?.fallbackSrc || initialPoster;
+
+  const sizes = cinemaWide
+    ? '(max-width: 640px) 94vw, 88vw'
+    : '(max-width: 860px) 94vw, 46vw';
 
   return (
     <article className="film-card">
@@ -34,19 +39,26 @@ export default function FilmPreviewFrame({
         aria-label={`Play ${film.title}`}
       >
         <picture>
-          {webpSrcSet && (
+          {responsive?.avifSrcSet && (
+            <source
+              type="image/avif"
+              srcSet={responsive.avifSrcSet}
+              sizes={sizes}
+            />
+          )}
+          {responsive?.webpSrcSet && (
             <source
               type="image/webp"
-              srcSet={webpSrcSet}
-              sizes="(max-width: 768px) 100vw, 80vw"
+              srcSet={responsive.webpSrcSet}
+              sizes={sizes}
             />
           )}
           <img
-            src={jpgSrc}
+            src={imgSrc}
             alt={film.posterAlt}
             width={1200}
-            height={675}
-            loading={featured ? 'eager' : 'lazy'}
+            height={cinemaWide ? 514 : 675}
+            loading={eager ? 'eager' : 'lazy'}
             decoding="async"
             onError={() => {
               if (film.fallbackPoster && !useFallback) {

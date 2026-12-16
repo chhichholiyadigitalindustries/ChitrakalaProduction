@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { buildStudioMediaSources } from '../../config/seo';
 
 export default function LightboxModal({
   items = [],
@@ -38,7 +39,12 @@ export default function LightboxModal({
     if (!isOpen) {
       setIsClosing(false);
     }
-    return () => {
+    const studioSources =
+    imgSrc && imgSrc !== item.fallbackSrc
+      ? buildStudioMediaSources(imgSrc)
+      : null;
+
+  return () => {
       if (closeTimerRef.current) {
         window.clearTimeout(closeTimerRef.current);
       }
@@ -83,7 +89,12 @@ export default function LightboxModal({
       setIsFullscreen(Boolean(document.fullscreenElement));
     };
     document.addEventListener('fullscreenchange', onFsChange);
-    return () => document.removeEventListener('fullscreenchange', onFsChange);
+    const studioSources =
+    imgSrc && imgSrc !== item.fallbackSrc
+      ? buildStudioMediaSources(imgSrc)
+      : null;
+
+  return () => document.removeEventListener('fullscreenchange', onFsChange);
   }, []);
 
   useEffect(() => {
@@ -113,7 +124,12 @@ export default function LightboxModal({
     document.body.style.overflow = 'hidden';
     window.addEventListener('keydown', handleKeyDown);
 
-    return () => {
+    const studioSources =
+    imgSrc && imgSrc !== item.fallbackSrc
+      ? buildStudioMediaSources(imgSrc)
+      : null;
+
+  return () => {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener('keydown', handleKeyDown);
     };
@@ -152,6 +168,11 @@ export default function LightboxModal({
       else goPrev();
     }
   };
+
+  const studioSources =
+    imgSrc && imgSrc !== item.fallbackSrc
+      ? buildStudioMediaSources(imgSrc)
+      : null;
 
   return (
     <div
@@ -229,20 +250,25 @@ export default function LightboxModal({
           {!imgLoaded && (
             <span className="modal-loading-label">Loading full plate…</span>
           )}
-          <img
-            key={item.id || imgSrc}
-            src={imgSrc}
-            alt={item.alt}
-            onLoad={() => setImgLoaded(true)}
-            onError={() => {
-              if (item.fallbackSrc && imgSrc !== item.fallbackSrc) {
-                setImgSrc(item.fallbackSrc);
-              } else {
-                setImgLoaded(true);
-              }
-            }}
-            className={`modal-media__img ${imgLoaded ? 'is-loaded' : ''}`}
-          />
+          <picture key={item.id || imgSrc}>
+            {studioSources?.fullAvif && (
+              <source type="image/avif" srcSet={studioSources.fullAvif} />
+            )}
+            <img
+              src={imgSrc}
+              alt={item.alt}
+              decoding="async"
+              onLoad={() => setImgLoaded(true)}
+              onError={() => {
+                if (item.fallbackSrc && imgSrc !== item.fallbackSrc) {
+                  setImgSrc(item.fallbackSrc);
+                } else {
+                  setImgLoaded(true);
+                }
+              }}
+              className={`modal-media__img ${imgLoaded ? 'is-loaded' : ''}`}
+            />
+          </picture>
         </div>
 
         <div className="film-meta-row">

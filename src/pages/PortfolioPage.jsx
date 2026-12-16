@@ -194,8 +194,12 @@ export default function PortfolioPage() {
                           fallbackSrc={album.coverImage.fallbackSrc}
                           alt={album.coverImage.alt}
                           aspectRatio={album.coverImage.aspectRatio}
+                          sizes={
+                            slotClass === 'album-card--lead'
+                              ? '(max-width: 820px) 94vw, 62vw'
+                              : '(max-width: 820px) 94vw, 44vw'
+                          }
                           isPlaceholder={album.isPlaceholder}
-                          eager={idx < 2}
                         />
                         <div className="album-card__meta-row">
                           <span className="eyebrow">{album.category}</span>
