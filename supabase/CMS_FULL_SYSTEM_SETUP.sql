@@ -166,14 +166,14 @@ VALUES
     'website-assets',
     'website-assets',
     true,
-    10485760,
+    20971520,
     ARRAY['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/avif', 'image/svg+xml', 'image/x-icon']
   ),
   (
     'film-thumbnails',
     'film-thumbnails',
     true,
-    10485760,
+    20971520,
     ARRAY['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/avif']
   )
 ON CONFLICT (id) DO UPDATE

@@ -20,26 +20,26 @@ const VIDEO_EXTS = ['mp4', 'mov'];
 
 export const BUCKET_RULES = {
   [STORAGE_BUCKETS.WEDDING_PHOTOS]: {
-    maxBytes: 15 * 1024 * 1024,
-    maxLabel: '15 MB',
+    maxBytes: 20 * 1024 * 1024,
+    maxLabel: '20 MB',
     mimes: IMAGE_MIMES,
     extensions: IMAGE_EXTS,
   },
   [STORAGE_BUCKETS.WEDDING_COVERS]: {
-    maxBytes: 10 * 1024 * 1024,
-    maxLabel: '10 MB',
+    maxBytes: 20 * 1024 * 1024,
+    maxLabel: '20 MB',
     mimes: IMAGE_MIMES,
     extensions: IMAGE_EXTS,
   },
   [STORAGE_BUCKETS.FILM_THUMBNAILS]: {
-    maxBytes: 10 * 1024 * 1024,
-    maxLabel: '10 MB',
+    maxBytes: 20 * 1024 * 1024,
+    maxLabel: '20 MB',
     mimes: IMAGE_MIMES,
     extensions: IMAGE_EXTS,
   },
   [STORAGE_BUCKETS.WEBSITE_ASSETS]: {
-    maxBytes: 10 * 1024 * 1024,
-    maxLabel: '10 MB',
+    maxBytes: 20 * 1024 * 1024,
+    maxLabel: '20 MB',
     mimes: IMAGE_MIMES,
     extensions: IMAGE_EXTS,
   },
@@ -119,9 +119,10 @@ export function validateMediaFile(file, bucket) {
   }
 
   if (file.size > rules.maxBytes) {
+    const fileMb = (file.size / (1024 * 1024)).toFixed(1);
     return {
       valid: false,
-      error: `"${file.name}" exceeds the ${rules.maxLabel} size limit.`,
+      error: `"${file.name}" (${fileMb} MB) exceeds the maximum allowed size of ${rules.maxLabel}.`,
     };
   }
 

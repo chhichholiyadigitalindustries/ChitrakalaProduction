@@ -1267,8 +1267,9 @@ export default function AdminAlbumsPage() {
                   className="body-copy"
                   style={{ fontSize: '0.88rem', marginTop: '0.25rem' }}
                 >
-                  Upload between 5 and 10 photographs (JPG, JPEG, PNG, or WebP · max
-                  15 MB each), then choose one photo as the album cover.
+                  Upload between 5 and 10 photographs (JPG, JPEG, PNG, or WebP ·
+                  Maximum image size: 20 MB), then choose one photo as the album
+                  cover.
                 </p>
               </div>
 
@@ -1330,7 +1331,7 @@ export default function AdminAlbumsPage() {
               <span className="body-copy" style={{ fontSize: '0.84rem' }}>
                 {photoSlots.length >= MAX_ALBUM_PHOTOS
                   ? 'Remove or replace an existing photo to change selection.'
-                  : `${MAX_ALBUM_PHOTOS - photoSlots.length} slot(s) remaining · JPG, PNG, WebP only`}
+                  : `${MAX_ALBUM_PHOTOS - photoSlots.length} slot(s) remaining · JPG, JPEG, PNG, WebP · Maximum image size: 20 MB`}
               </span>
             </label>
 

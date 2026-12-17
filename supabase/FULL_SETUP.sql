@@ -377,11 +377,11 @@ CREATE POLICY "Admin delete enquiries"
 -- ------------------------------------------------------------------------------
 INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 VALUES
-  ('wedding-photos', 'wedding-photos', true, 15728640, ARRAY['image/jpeg', 'image/jpg', 'image/png', 'image/webp']),
-  ('wedding-covers', 'wedding-covers', true, 10485760, ARRAY['image/jpeg', 'image/jpg', 'image/png', 'image/webp']),
+  ('wedding-photos', 'wedding-photos', true, 20971520, ARRAY['image/jpeg', 'image/jpg', 'image/png', 'image/webp']),
+  ('wedding-covers', 'wedding-covers', true, 20971520, ARRAY['image/jpeg', 'image/jpg', 'image/png', 'image/webp']),
   ('wedding-videos', 'wedding-videos', true, 262144000, ARRAY['video/mp4', 'video/quicktime']),
-  ('film-thumbnails', 'film-thumbnails', true, 10485760, ARRAY['image/jpeg', 'image/jpg', 'image/png', 'image/webp']),
-  ('website-assets', 'website-assets', true, 10485760, ARRAY['image/jpeg', 'image/jpg', 'image/png', 'image/webp'])
+  ('film-thumbnails', 'film-thumbnails', true, 20971520, ARRAY['image/jpeg', 'image/jpg', 'image/png', 'image/webp']),
+  ('website-assets', 'website-assets', true, 20971520, ARRAY['image/jpeg', 'image/jpg', 'image/png', 'image/webp'])
 ON CONFLICT (id) DO UPDATE
 SET
   public = EXCLUDED.public,

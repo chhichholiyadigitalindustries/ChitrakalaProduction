@@ -3,11 +3,11 @@
 -- Migration: 003_storage_buckets.sql
 --
 -- Buckets:
---   1. wedding-photos   (public portfolio photographs, <= 15 MB, JPG/JPEG/PNG/WebP)
---   2. wedding-covers   (public album cover images, <= 10 MB, JPG/JPEG/PNG/WebP)
+--   1. wedding-photos   (public portfolio photographs, <= 20 MB, JPG/JPEG/PNG/WebP)
+--   2. wedding-covers   (public album cover images, <= 20 MB, JPG/JPEG/PNG/WebP)
 --   3. wedding-videos   (public published films, <= 250 MB, MP4/MOV)
---   4. film-thumbnails  (public film poster frames, <= 10 MB, JPG/JPEG/PNG/WebP)
---   5. website-assets   (public studio assets, <= 10 MB, JPG/JPEG/PNG/WebP)
+--   4. film-thumbnails  (public film poster frames, <= 20 MB, JPG/JPEG/PNG/WebP)
+--   5. website-assets   (public studio assets, <= 20 MB, JPG/JPEG/PNG/WebP)
 --
 -- Security:
 -- - Public read is restricted exclusively to these 5 public portfolio buckets.
@@ -21,14 +21,14 @@ VALUES
     'wedding-photos',
     'wedding-photos',
     true,
-    15728640,
+    20971520,
     ARRAY['image/jpeg', 'image/jpg', 'image/png', 'image/webp']
   ),
   (
     'wedding-covers',
     'wedding-covers',
     true,
-    10485760,
+    20971520,
     ARRAY['image/jpeg', 'image/jpg', 'image/png', 'image/webp']
   ),
   (
@@ -42,14 +42,14 @@ VALUES
     'film-thumbnails',
     'film-thumbnails',
     true,
-    10485760,
+    20971520,
     ARRAY['image/jpeg', 'image/jpg', 'image/png', 'image/webp']
   ),
   (
     'website-assets',
     'website-assets',
     true,
-    10485760,
+    20971520,
     ARRAY['image/jpeg', 'image/jpg', 'image/png', 'image/webp']
   )
 ON CONFLICT (id) DO UPDATE

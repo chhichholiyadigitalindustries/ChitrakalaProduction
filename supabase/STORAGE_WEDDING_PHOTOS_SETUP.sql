@@ -9,7 +9,7 @@ VALUES (
   'wedding-photos',
   'wedding-photos',
   true,
-  15728640,
+  20971520,
   ARRAY['image/jpeg', 'image/jpg', 'image/png', 'image/webp']
 )
 ON CONFLICT (id) DO UPDATE

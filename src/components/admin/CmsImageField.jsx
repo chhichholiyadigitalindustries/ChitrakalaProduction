@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { publicAsset } from '../../config/seo.js';
 import {
+  BUCKET_RULES,
   STORAGE_BUCKETS,
   uploadMediaFile,
 } from '../../services/storageService.js';
@@ -20,11 +21,14 @@ export default function CmsImageField({
   const fileRef = useRef(null);
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [uploadError, setUploadError] = useState(null);
+  const maxLabel = BUCKET_RULES[bucket]?.maxLabel || '20 MB';
 
   const handleFileChange = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
+    setUploadError(null);
     setUploading(true);
     setProgress(0);
     const res = await uploadMediaFile({
@@ -37,6 +41,7 @@ export default function CmsImageField({
     if (fileRef.current) fileRef.current.value = '';
 
     if (!res.ok) {
+      setUploadError(res.error);
       pushToast({ title: 'Upload Failed', message: res.error, type: 'error' });
       return;
     }
@@ -103,7 +108,7 @@ export default function CmsImageField({
             <input
               ref={fileRef}
               type="file"
-              accept="image/jpeg,image/jpg,image/png,image/webp,image/avif,image/svg+xml"
+              accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
               onChange={handleFileChange}
               style={{ display: 'none' }}
             />
@@ -115,11 +120,17 @@ export default function CmsImageField({
             >
               {uploading ? `Uploading ${progress}%` : 'Upload Image'}
             </button>
+            <span style={{ fontSize: '0.78rem', color: 'var(--text-subtle)' }}>
+              Maximum image size: {maxLabel}
+            </span>
             {defaultValue && value !== defaultValue && (
               <button
                 type="button"
                 className="admin-btn-sm"
-                onClick={() => onChange(defaultValue)}
+                onClick={() => {
+                  setUploadError(null);
+                  onChange(defaultValue);
+                }}
               >
                 Restore Default
               </button>
@@ -128,12 +139,20 @@ export default function CmsImageField({
               <button
                 type="button"
                 className="admin-btn-sm"
-                onClick={() => onChange('')}
+                onClick={() => {
+                  setUploadError(null);
+                  onChange('');
+                }}
               >
                 Clear
               </button>
             )}
           </div>
+          {uploadError && (
+            <span className="field__error" role="alert">
+              {uploadError}
+            </span>
+          )}
         </div>
       </div>
 
