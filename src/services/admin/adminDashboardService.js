@@ -22,6 +22,29 @@ export function requireSupabaseAdmin(actionLabel = 'perform this action') {
   return { ok: true, error: null };
 }
 
+export async function requireAuthenticatedAdminSession(
+  actionLabel = 'perform this action'
+) {
+  const base = requireSupabaseAdmin(actionLabel);
+  if (!base.ok) return { ...base, configured: false, session: null };
+
+  const {
+    data: { session },
+    error,
+  } = await supabase.auth.getSession();
+
+  if (error || !session?.user) {
+    return {
+      ok: false,
+      configured: true,
+      session: null,
+      error: `Your administrator session is missing or expired. Sign in again to ${actionLabel}.`,
+    };
+  }
+
+  return { ok: true, configured: true, session, error: null };
+}
+
 export async function fetchDashboardOverview() {
   const guard = requireSupabaseAdmin('load dashboard statistics');
   if (!guard.ok) {

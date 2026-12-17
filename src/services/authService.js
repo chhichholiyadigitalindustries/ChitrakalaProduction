@@ -18,9 +18,35 @@ export function validateLoginCredentials({ email, password }) {
   return errors;
 }
 
+function isNetworkFailure(error) {
+  if (!error) return false;
+  const name = (error.name || '').toLowerCase();
+  const msg = (error.message || '').toLowerCase();
+  return (
+    name === 'authretryablefetcherror' ||
+    error.status === 0 ||
+    msg.includes('failed to fetch') ||
+    msg.includes('networkerror') ||
+    msg.includes('network request failed') ||
+    msg.includes('err_name_not_resolved') ||
+    msg.includes('fetch failed') ||
+    msg.includes('load failed') ||
+    msg.includes('econnrefused') ||
+    msg.includes('enotfound') ||
+    msg.includes('etimedout') ||
+    msg.includes('timed out')
+  );
+}
+
 function mapAuthErrorMessage(error) {
+  if (isNetworkFailure(error)) {
+    return 'Network error: unable to reach the authentication server. Please check your internet connection and verify the Supabase project URL.';
+  }
   const msg = (error?.message || '').toLowerCase();
-  if (msg.includes('invalid login credentials')) {
+  if (
+    msg.includes('invalid login credentials') ||
+    msg.includes('invalid_credentials')
+  ) {
     return 'Incorrect email or password. Please verify your studio credentials and try again.';
   }
   if (msg.includes('email not confirmed')) {
@@ -28,6 +54,9 @@ function mapAuthErrorMessage(error) {
   }
   if (msg.includes('too many requests') || msg.includes('rate limit')) {
     return 'Too many login attempts. Please wait a few minutes before trying again.';
+  }
+  if (error?.status >= 500) {
+    return 'Authentication service is temporarily unavailable. Please try again shortly.';
   }
   return error?.message || 'Authentication could not be completed. Please try again.';
 }
@@ -38,41 +67,53 @@ function mapAuthErrorMessage(error) {
  * Supports schemas where the Auth UID is stored in `user_id` or `id`.
  */
 export async function fetchActiveAdminProfile(userId) {
-  if (!isSupabaseConfigured() || !userId) {
+  if (!isSupabaseConfigured() || !supabase || !userId) {
     return { authorized: false, profile: null, error: null };
   }
 
-  let res = await supabase
-    .from('admin_users')
-    .select('id, user_id, email, role, is_active, created_at')
-    .or(`user_id.eq.${userId},id.eq.${userId}`)
-    .eq('is_active', true)
-    .maybeSingle();
-
-  // Fallback in case a minimal `admin_users` table stores Auth UID strictly in `id`
-  if (res.error?.code === '42703') {
-    res = await supabase
+  try {
+    let res = await supabase
       .from('admin_users')
-      .select('id, email, role, is_active, created_at')
-      .eq('id', userId)
+      .select('id, user_id, email, role, is_active, created_at')
+      .or(`user_id.eq.${userId},id.eq.${userId}`)
       .eq('is_active', true)
       .maybeSingle();
-  }
 
-  if (res.error) {
+    // Fallback in case a minimal `admin_users` table stores Auth UID strictly in `id`
+    if (res.error?.code === '42703') {
+      res = await supabase
+        .from('admin_users')
+        .select('id, email, role, is_active, created_at')
+        .eq('id', userId)
+        .eq('is_active', true)
+        .maybeSingle();
+    }
+
+    if (res.error) {
+      return {
+        authorized: false,
+        profile: null,
+        error: isNetworkFailure(res.error)
+          ? 'Network error while verifying administrator permissions. Please check your connection and try again.'
+          : res.error.message || 'Unable to verify administrator privileges.',
+      };
+    }
+
+    const data = res.data;
+    if (!data || data.is_active !== true || !ALLOWED_ROLES.includes(data.role)) {
+      return { authorized: false, profile: null, error: null };
+    }
+
+    return { authorized: true, profile: data, error: null };
+  } catch (err) {
     return {
       authorized: false,
       profile: null,
-      error: res.error.message || 'Unable to verify administrator privileges.',
+      error: isNetworkFailure(err)
+        ? 'Network error while verifying administrator permissions. Please check your connection and try again.'
+        : err?.message || 'Unable to verify administrator privileges.',
     };
   }
-
-  const data = res.data;
-  if (!data || data.is_active !== true || !ALLOWED_ROLES.includes(data.role)) {
-    return { authorized: false, profile: null, error: null };
-  }
-
-  return { authorized: true, profile: data, error: null };
 }
 
 export async function signInAdmin({ email, password, rememberSession = true }) {
@@ -81,26 +122,40 @@ export async function signInAdmin({ email, password, rememberSession = true }) {
     return { ok: false, errors, error: null };
   }
 
-  if (!isSupabaseConfigured()) {
+  if (!isSupabaseConfigured() || !supabase) {
     return {
       ok: false,
       notConfigured: true,
       errors: {},
       error:
-        'Supabase authentication is not configured yet. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to .env.local.',
+        'Supabase authentication is not configured yet. Add valid VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY settings.',
     };
   }
 
   setRememberSessionPreference(Boolean(rememberSession));
 
-  const { data, error } = await supabase.auth.signInWithPassword({
-    email: email.trim().toLowerCase(),
-    password,
-  });
+  let data = null;
+  let error = null;
+  try {
+    const res = await supabase.auth.signInWithPassword({
+      email: email.trim().toLowerCase(),
+      password,
+    });
+    data = res.data;
+    error = res.error;
+  } catch (err) {
+    return {
+      ok: false,
+      networkError: isNetworkFailure(err),
+      errors: {},
+      error: mapAuthErrorMessage(err),
+    };
+  }
 
   if (error || !data?.user) {
     return {
       ok: false,
+      networkError: isNetworkFailure(error),
       errors: {},
       error: mapAuthErrorMessage(error),
     };
@@ -108,7 +163,7 @@ export async function signInAdmin({ email, password, rememberSession = true }) {
 
   const adminCheck = await fetchActiveAdminProfile(data.user.id);
   if (adminCheck.error) {
-    await supabase.auth.signOut();
+    await supabase.auth.signOut().catch(() => {});
     return {
       ok: false,
       errors: {},
@@ -117,7 +172,7 @@ export async function signInAdmin({ email, password, rememberSession = true }) {
   }
 
   if (!adminCheck.authorized) {
-    await supabase.auth.signOut();
+    await supabase.auth.signOut().catch(() => {});
     return {
       ok: false,
       unauthorized: true,
@@ -138,14 +193,18 @@ export async function signInAdmin({ email, password, rememberSession = true }) {
 }
 
 export async function signOutAdmin() {
-  if (!isSupabaseConfigured()) {
+  if (!isSupabaseConfigured() || !supabase) {
     return { ok: true, error: null };
   }
-  const { error } = await supabase.auth.signOut();
-  if (error) {
-    return { ok: false, error: error.message || 'Unable to sign out.' };
+  try {
+    const { error } = await supabase.auth.signOut();
+    if (error) {
+      return { ok: false, error: mapAuthErrorMessage(error) };
+    }
+    return { ok: true, error: null };
+  } catch (err) {
+    return { ok: false, error: mapAuthErrorMessage(err) };
   }
-  return { ok: true, error: null };
 }
 
 export async function sendAdminPasswordReset(email) {
@@ -156,7 +215,7 @@ export async function sendAdminPasswordReset(email) {
     };
   }
 
-  if (!isSupabaseConfigured()) {
+  if (!isSupabaseConfigured() || !supabase) {
     return {
       ok: false,
       notConfigured: true,
@@ -165,27 +224,35 @@ export async function sendAdminPasswordReset(email) {
     };
   }
 
+  const basePath = (import.meta.env?.BASE_URL || '/').replace(/\/+$/, '');
   const redirectTo =
     typeof window !== 'undefined'
-      ? `${window.location.origin}/admin/reset-password`
+      ? `${window.location.origin}${basePath}/admin/reset-password`
       : undefined;
 
-  const { error } = await supabase.auth.resetPasswordForEmail(
-    email.trim().toLowerCase(),
-    redirectTo ? { redirectTo } : undefined
-  );
+  try {
+    const { error } = await supabase.auth.resetPasswordForEmail(
+      email.trim().toLowerCase(),
+      redirectTo ? { redirectTo } : undefined
+    );
 
-  if (error) {
+    if (error) {
+      return {
+        ok: false,
+        error: mapAuthErrorMessage(error),
+      };
+    }
+
+    return {
+      ok: true,
+      error: null,
+    };
+  } catch (err) {
     return {
       ok: false,
-      error: mapAuthErrorMessage(error),
+      error: mapAuthErrorMessage(err),
     };
   }
-
-  return {
-    ok: true,
-    error: null,
-  };
 }
 
 export async function updateAdminPassword(newPassword) {
@@ -196,7 +263,7 @@ export async function updateAdminPassword(newPassword) {
     };
   }
 
-  if (!isSupabaseConfigured()) {
+  if (!isSupabaseConfigured() || !supabase) {
     return {
       ok: false,
       notConfigured: true,
@@ -204,16 +271,23 @@ export async function updateAdminPassword(newPassword) {
     };
   }
 
-  const { error } = await supabase.auth.updateUser({
-    password: newPassword,
-  });
+  try {
+    const { error } = await supabase.auth.updateUser({
+      password: newPassword,
+    });
 
-  if (error) {
+    if (error) {
+      return {
+        ok: false,
+        error: mapAuthErrorMessage(error),
+      };
+    }
+
+    return { ok: true, error: null };
+  } catch (err) {
     return {
       ok: false,
-      error: mapAuthErrorMessage(error),
+      error: mapAuthErrorMessage(err),
     };
   }
-
-  return { ok: true, error: null };
 }

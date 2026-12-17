@@ -5,7 +5,10 @@ const hasValidUrl = (() => {
   if (!SUPABASE_URL) return false;
   try {
     const parsed = new URL(SUPABASE_URL);
-    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+    return (
+      (parsed.protocol === 'https:' || parsed.protocol === 'http:') &&
+      !parsed.hostname.includes('REPLACE-WITH')
+    );
   } catch {
     return false;
   }

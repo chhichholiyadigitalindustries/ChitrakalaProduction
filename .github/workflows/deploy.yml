@@ -35,7 +35,28 @@ jobs:
           VITE_SITE_URL: https://chhichholiyadigitalindustries.github.io/ChitrakalaProduction
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY || vars.VITE_SUPABASE_ANON_KEY }}
-        run: npm run build
+        run: |
+          if [ -z "$VITE_SUPABASE_URL" ] || [ -z "$VITE_SUPABASE_ANON_KEY" ]; then
+            echo "::error::Missing VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY in GitHub Actions Secrets/Variables."
+            exit 1
+          fi
+          case "$VITE_SUPABASE_URL" in
+            *mxgjwlcnyjdwkqqitnjd*)
+              echo "::error::VITE_SUPABASE_URL still points to retired project mxgjwlcnyjdwkqqitnjd. Update repository secrets/variables to https://xucskjzkgybkriqauxdy.supabase.co."
+              exit 1
+              ;;
+          esac
+          npm run build
+
+      - name: Verify production bundle and assets
+        run: |
+          test -f dist/index.html
+          test -f dist/studio-media/full/5d3a1630.webp
+          if grep -rn "mxgjwlcnyjdwkqqitnjd" dist/assets; then
+            echo "::error::Retired Supabase URL found in compiled dist/assets."
+            exit 1
+          fi
+          echo "Production build, hero asset, and Supabase bundle verified."
 
       - name: Setup GitHub Pages
         uses: actions/configure-pages@v5

@@ -13,16 +13,40 @@ import {
 import { cachedQuery } from '../lib/queryCache.js';
 import { getSupabaseClient, isSupabaseConfigured } from '../lib/supabaseConfig.js';
 
-function mergeSections(defaultSections, dbRows = [], useDraft = false) {
+function mergeSections(
+  defaultSections,
+  dbRows = [],
+  useDraft = false,
+  fallbackRows = []
+) {
   const rowMap = new Map();
   (dbRows || []).forEach((row) => {
     rowMap.set(row.section_key, row);
   });
 
+  const fallbackMap = new Map();
+  (fallbackRows || []).forEach((row) => {
+    const key = row.section_key || row.sectionKey;
+    if (key) fallbackMap.set(key, row);
+  });
+
   return defaultSections
     .map((def) => {
       const row = rowMap.get(def.sectionKey);
-      if (!row) return def;
+      if (!row) {
+        if (!useDraft) {
+          const fallbackRow = fallbackMap.get(def.sectionKey);
+          if (
+            fallbackRow &&
+            (fallbackRow.is_visible === false ||
+              fallbackRow.visible === false ||
+              fallbackRow.is_published === false)
+          ) {
+            return { ...def, visible: false };
+          }
+        }
+        return def;
+      }
 
       const rawContent = useDraft
         ? row.draft_content && Object.keys(row.draft_content).length > 0
@@ -142,11 +166,20 @@ function mergeSettingsIntoBundle(settings = {}, pagesRows = [], sectionsRows = [
     pages: seoPages,
   };
 
-  // Merge sections from website_sections OR website_settings fallback
+  // Merge sections from public_website_sections (or website_sections in admin preview) OR website_settings fallback
   const homeRows = (sectionsRows || []).filter((s) => s.page_key === 'home');
   const aboutRows = (sectionsRows || []).filter((s) => s.page_key === 'about');
 
-  let homeSections = mergeSections(base.homeSections, homeRows, useDraft);
+  const savedHomeList = useDraft
+    ? settings.cms_home_draft?.sections
+    : settings.cms_home_published?.sections;
+
+  let homeSections = mergeSections(
+    base.homeSections,
+    homeRows,
+    useDraft,
+    Array.isArray(savedHomeList) ? savedHomeList : []
+  );
   const heroMediaSetting = settings.hero_media || {};
   if (homeRows.length === 0 && Object.keys(heroMediaSetting).length > 0) {
     homeSections = homeSections.map((sec) =>
@@ -166,17 +199,20 @@ function mergeSettingsIntoBundle(settings = {}, pagesRows = [], sectionsRows = [
     );
   }
 
-  const savedHomeList = useDraft
-    ? settings.cms_home_draft?.sections
-    : settings.cms_home_published?.sections;
   if (homeRows.length === 0 && Array.isArray(savedHomeList) && savedHomeList.length > 0) {
     homeSections = mergeSections(base.homeSections, savedHomeList, useDraft);
   }
 
-  let aboutSections = mergeSections(base.aboutSections, aboutRows, useDraft);
   const savedAboutList = useDraft
     ? settings.cms_about_draft?.sections
     : settings.cms_about_published?.sections;
+
+  let aboutSections = mergeSections(
+    base.aboutSections,
+    aboutRows,
+    useDraft,
+    Array.isArray(savedAboutList) ? savedAboutList : []
+  );
   if (aboutRows.length === 0 && Array.isArray(savedAboutList) && savedAboutList.length > 0) {
     aboutSections = mergeSections(base.aboutSections, savedAboutList, useDraft);
   } else if (aboutRows.length === 0 && settings.about_content) {
@@ -240,18 +276,25 @@ export async function fetchPublicCmsBundle({ previewDrafts = false } = {}) {
     } = await supabase.auth.getSession();
 
     if (session?.user) {
-      const { data: adminRow } = await supabase
-        .from('admin_users')
-        .select('id, is_active')
-        .eq('user_id', session.user.id)
-        .eq('is_active', true)
-        .maybeSingle();
+      const { fetchActiveAdminProfile } = await import('./authService.js');
+      const adminCheck = await fetchActiveAdminProfile(session.user.id);
 
-      if (adminRow) {
+      if (adminCheck.authorized) {
         const [settingsRes, pagesRes, sectionsRes] = await Promise.all([
           supabase.from('website_settings').select('setting_key, setting_value'),
-          supabase.from('website_pages').select('*'),
-          supabase.from('website_sections').select('*'),
+          supabase
+            .from('website_pages')
+            .select(
+              'id, page_key, slug, title, seo_title, seo_description, og_image_url, draft_seo_title, draft_seo_description, draft_og_image_url, published_data, draft_data, is_published, has_unpublished_changes, updated_at'
+            )
+            .order('page_key', { ascending: true }),
+          supabase
+            .from('website_sections')
+            .select(
+              'id, page_key, section_key, section_label, published_content, draft_content, is_visible, draft_visible, display_order, draft_order, is_published, has_unpublished_changes, updated_at'
+            )
+            .order('page_key', { ascending: true })
+            .order('display_order', { ascending: true }),
         ]);
 
         const settingsMap = {};
@@ -275,11 +318,20 @@ export async function fetchPublicCmsBundle({ previewDrafts = false } = {}) {
 
     const [settingsRes, pagesRes, sectionsRes] = await Promise.all([
       supabase.from('website_settings').select('setting_key, setting_value'),
-      supabase.from('website_pages').select('*').eq('is_published', true),
+      supabase
+        .from('website_pages')
+        .select(
+          'id, page_key, slug, title, seo_title, seo_description, og_image_url, published_data, is_published, updated_at'
+        )
+        .eq('is_published', true)
+        .order('page_key', { ascending: true }),
       supabase
         .from('website_sections')
-        .select('*')
+        .select(
+          'id, page_key, section_key, section_label, published_content, is_visible, display_order, updated_at'
+        )
         .eq('is_published', true)
+        .order('page_key', { ascending: true })
         .order('display_order', { ascending: true }),
     ]);
 

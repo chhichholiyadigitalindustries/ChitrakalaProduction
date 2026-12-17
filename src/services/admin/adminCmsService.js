@@ -12,7 +12,7 @@ import {
 } from '../../config/cmsDefaults.js';
 import { clearPublicQueryCache } from '../../lib/queryCache.js';
 import { supabase } from '../../lib/supabaseClient.js';
-import { requireSupabaseAdmin } from './adminDashboardService.js';
+import { requireAuthenticatedAdminSession } from './adminDashboardService.js';
 
 function mergeAdminSections(defaults, dbRows = [], fallbackList = []) {
   const rowMap = new Map();
@@ -84,10 +84,10 @@ function mergeAdminSections(defaults, dbRows = [], fallbackList = []) {
 }
 
 export async function loadAdminCmsState() {
-  const guard = requireSupabaseAdmin('load CMS content');
+  const guard = await requireAuthenticatedAdminSession('load CMS content');
   if (!guard.ok) {
     return {
-      configured: false,
+      configured: guard.configured,
       cmsTablesReady: false,
       servicesAvailable: false,
       branding: DEFAULT_BRANDING,
@@ -102,22 +102,33 @@ export async function loadAdminCmsState() {
       filmsHero: DEFAULT_FILMS_HERO,
       albums: [],
       services: [],
-      error: null,
+      error: guard.error,
     };
   }
 
   const [settingsRes, pagesRes, sectionsRes, albumsRes, servicesRes] =
     await Promise.all([
-      supabase.from('website_settings').select('*'),
-      supabase.from('website_pages').select('*'),
-      supabase.from('website_sections').select('*'),
+      supabase.from('website_settings').select('setting_key, setting_value, updated_at'),
+      supabase
+        .from('website_pages')
+        .select(
+          'id, page_key, slug, title, seo_title, seo_description, og_image_url, draft_seo_title, draft_seo_description, draft_og_image_url, published_data, draft_data, is_published, has_unpublished_changes, updated_at'
+        )
+        .order('page_key', { ascending: true }),
+      supabase
+        .from('website_sections')
+        .select(
+          'id, page_key, section_key, section_label, published_content, draft_content, is_visible, draft_visible, display_order, draft_order, is_published, has_unpublished_changes, updated_at'
+        )
+        .order('page_key', { ascending: true })
+        .order('display_order', { ascending: true }),
       supabase
         .from('albums')
         .select('id, title, slug, category, is_featured, is_published, display_order')
         .order('display_order', { ascending: true }),
       supabase
         .from('services')
-        .select('*')
+        .select('id, title, discipline, description, image_url, is_active, display_order')
         .order('display_order', { ascending: true }),
     ]);
 
@@ -257,7 +268,7 @@ export async function loadAdminCmsState() {
 }
 
 export async function saveGlobalSetting(settingKey, settingValue) {
-  const guard = requireSupabaseAdmin('save website settings');
+  const guard = await requireAuthenticatedAdminSession('save website settings');
   if (!guard.ok) return { ok: false, error: guard.error };
 
   const { data, error } = await supabase
@@ -276,7 +287,7 @@ export async function saveGlobalSetting(settingKey, settingValue) {
 }
 
 export async function savePageSections({ pageKey, sections, publish = false }) {
-  const guard = requireSupabaseAdmin(`save ${pageKey} sections`);
+  const guard = await requireAuthenticatedAdminSession(`save ${pageKey} sections`);
   if (!guard.ok) return { ok: false, error: guard.error };
 
   const normalized = sections.map((sec, idx) => ({
@@ -349,7 +360,7 @@ export async function savePageSections({ pageKey, sections, publish = false }) {
 }
 
 export async function saveContactCms({ contactData, publish = false }) {
-  const guard = requireSupabaseAdmin('save contact details');
+  const guard = await requireAuthenticatedAdminSession('save contact details');
   if (!guard.ok) return { ok: false, error: guard.error };
 
   const draftRes = await saveGlobalSetting('cms_contact_draft', contactData);
@@ -383,7 +394,7 @@ export async function saveContactCms({ contactData, publish = false }) {
 }
 
 export async function saveSeoSettings({ seo, publish = true }) {
-  const guard = requireSupabaseAdmin('save SEO settings');
+  const guard = await requireAuthenticatedAdminSession('save SEO settings');
   if (!guard.ok) return { ok: false, error: guard.error };
 
   const res = await saveGlobalSetting('site_seo', seo);
