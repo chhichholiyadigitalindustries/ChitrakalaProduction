@@ -342,13 +342,38 @@ async function optimizeImageForUpload(file, bucket) {
   }
 }
 
-async function getVerifiedUploadSession(supabase) {
+const EXPECTED_SUPER_ADMIN_UID = '2ae3bdd8-bb21-4ffe-a787-6c204b1e40b4';
+
+async function getVerifiedUploadSession(supabase, bucket) {
+  const publicCfg = getSupabasePublicConfig();
+  let supabaseHostname = null;
+  try {
+    supabaseHostname = publicCfg?.url ? new URL(publicCfg.url).hostname : null;
+  } catch {
+    supabaseHostname = null;
+  }
+
   const {
     data: { session },
     error: sessionErr,
   } = await supabase.auth.getSession();
 
+  const initialUserId = session?.user?.id || null;
+  const diagBase = {
+    hasSession: Boolean(session),
+    isAuthenticated: Boolean(initialUserId),
+    sessionUserId: initialUserId,
+    sessionEmail: session?.user?.email || null,
+    matchesExpectedAdminUuid: initialUserId === EXPECTED_SUPER_ADMIN_UID,
+    supabaseHostname,
+    bucketId: bucket,
+  };
+
   if (sessionErr || !session?.access_token) {
+    console.info('[Storage Upload Auth Diagnostics]', {
+      ...diagBase,
+      sessionError: sessionErr?.message || null,
+    });
     return {
       ok: false,
       session: null,
@@ -361,6 +386,11 @@ async function getVerifiedUploadSession(supabase) {
   if (!expiresAtMs || expiresAtMs <= Date.now() + 60_000) {
     const { data: refreshed, error: refreshErr } = await supabase.auth.refreshSession();
     if (refreshErr || !refreshed?.session?.access_token) {
+      console.info('[Storage Upload Auth Diagnostics]', {
+        ...diagBase,
+        refreshFailed: true,
+        refreshError: refreshErr?.message || 'Unable to refresh expired session.',
+      });
       return {
         ok: false,
         session: null,
@@ -374,6 +404,18 @@ async function getVerifiedUploadSession(supabase) {
     data: { user },
     error: userErr,
   } = await supabase.auth.getUser(activeSession.access_token);
+
+  const verifiedUserId = user?.id || activeSession.user?.id || null;
+  console.info('[Storage Upload Auth Diagnostics]', {
+    hasSession: Boolean(activeSession),
+    isAuthenticated: Boolean(user?.id),
+    sessionUserId: verifiedUserId,
+    sessionEmail: user?.email || activeSession.user?.email || null,
+    matchesExpectedAdminUuid: verifiedUserId === EXPECTED_SUPER_ADMIN_UID,
+    supabaseHostname,
+    bucketId: bucket,
+    authCheckError: userErr?.message || null,
+  });
 
   if (userErr || !user?.id || user.id !== activeSession.user?.id) {
     return {
@@ -412,7 +454,7 @@ export async function uploadMediaFile({ bucket, folder, file, onProgress }) {
       ? await optimizeImageForUpload(file, bucket)
       : file;
 
-  const sessionCheck = await getVerifiedUploadSession(supabase);
+  const sessionCheck = await getVerifiedUploadSession(supabase, bucket);
   if (!sessionCheck.ok || !sessionCheck.session) {
     return {
       ok: false,
