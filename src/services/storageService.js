@@ -216,15 +216,15 @@ function uploadViaXhrWithProgress({
       bucket
     )}/${encodedPath}`;
 
+    const formData = new FormData();
+    formData.append('cacheControl', '3600');
+    formData.append('', file);
+
     const xhr = new XMLHttpRequest();
     xhr.open('POST', endpoint, true);
     xhr.setRequestHeader('Authorization', `Bearer ${accessToken}`);
     xhr.setRequestHeader('apikey', anonKey);
     xhr.setRequestHeader('x-upsert', 'false');
-    xhr.setRequestHeader('cache-control', '31536000');
-    if (file.type) {
-      xhr.setRequestHeader('Content-Type', file.type);
-    }
 
     xhr.upload.onprogress = (event) => {
       if (event.lengthComputable && event.total > 0 && typeof onProgress === 'function') {
@@ -236,7 +236,7 @@ function uploadViaXhrWithProgress({
     xhr.onload = () => {
       if (xhr.status >= 200 && xhr.status < 300) {
         if (typeof onProgress === 'function') onProgress(100);
-        resolve({ ok: true, error: null });
+        resolve({ ok: true, status: xhr.status, error: null });
         return;
       }
 
@@ -249,21 +249,22 @@ function uploadViaXhrWithProgress({
       } catch {
         // Keep HTTP error fallback
       }
-      resolve({ ok: false, error: message });
+      resolve({ ok: false, status: xhr.status, error: message });
     };
 
     xhr.onerror = () => {
       resolve({
         ok: false,
+        status: 0,
         error: 'Network error during upload. Check your connection and try again.',
       });
     };
 
     xhr.onabort = () => {
-      resolve({ ok: false, error: 'Upload was cancelled.' });
+      resolve({ ok: false, status: 0, error: 'Upload was cancelled.' });
     };
 
-    xhr.send(file);
+    xhr.send(formData);
   });
 }
 
@@ -341,10 +342,54 @@ async function optimizeImageForUpload(file, bucket) {
   }
 }
 
+async function getVerifiedUploadSession(supabase) {
+  const {
+    data: { session },
+    error: sessionErr,
+  } = await supabase.auth.getSession();
+
+  if (sessionErr || !session?.access_token) {
+    return {
+      ok: false,
+      session: null,
+      error: 'Authentication required. Please sign in to the Admin Portal before uploading.',
+    };
+  }
+
+  let activeSession = session;
+  const expiresAtMs = activeSession.expires_at ? activeSession.expires_at * 1000 : 0;
+  if (!expiresAtMs || expiresAtMs <= Date.now() + 60_000) {
+    const { data: refreshed, error: refreshErr } = await supabase.auth.refreshSession();
+    if (refreshErr || !refreshed?.session?.access_token) {
+      return {
+        ok: false,
+        session: null,
+        error: 'Your administrator session expired and could not be refreshed. Please sign in again.',
+      };
+    }
+    activeSession = refreshed.session;
+  }
+
+  const {
+    data: { user },
+    error: userErr,
+  } = await supabase.auth.getUser(activeSession.access_token);
+
+  if (userErr || !user?.id || user.id !== activeSession.user?.id) {
+    return {
+      ok: false,
+      session: null,
+      error: 'Unable to verify active administrator token with Supabase Auth. Please sign out and sign in again.',
+    };
+  }
+
+  return { ok: true, session: activeSession, error: null };
+}
+
 /**
  * Uploads a validated file to Supabase Storage.
  * Emits genuine byte-level progress via XHR when running in browser.
- * Never simulates progress or success; requires live Supabase configuration & active session.
+ * Never simulates progress or success; requires live Supabase configuration & verified active session.
  */
 export async function uploadMediaFile({ bucket, folder, file, onProgress }) {
   const validation = validateMediaFile(file, bucket);
@@ -367,14 +412,11 @@ export async function uploadMediaFile({ bucket, folder, file, onProgress }) {
       ? await optimizeImageForUpload(file, bucket)
       : file;
 
-  const {
-    data: { session },
-  } = await supabase.auth.getSession();
-
-  if (!session?.access_token) {
+  const sessionCheck = await getVerifiedUploadSession(supabase);
+  if (!sessionCheck.ok || !sessionCheck.session) {
     return {
       ok: false,
-      error: 'Authentication required. Public visitors cannot upload media.',
+      error: sessionCheck.error,
       path: null,
       publicUrl: null,
     };
@@ -395,14 +437,28 @@ export async function uploadMediaFile({ bucket, folder, file, onProgress }) {
     const xhrRes = await uploadViaXhrWithProgress({
       url: publicCfg.url,
       anonKey: publicCfg.anonKey,
-      accessToken: session.access_token,
+      accessToken: sessionCheck.session.access_token,
       bucket,
       storagePath,
       file: preparedFile,
       onProgress,
     });
 
-    if (!xhrRes.ok) {
+    if (xhrRes.ok) {
+      return {
+        ok: true,
+        path: storagePath,
+        publicUrl: getPublicStorageUrl(bucket, storagePath),
+        error: null,
+      };
+    }
+
+    const isAuthOrRlsRejection =
+      xhrRes.status === 401 ||
+      xhrRes.status === 403 ||
+      /row-level security|unauthorized|jwt/i.test(xhrRes.error || '');
+
+    if (!isAuthOrRlsRejection) {
       return {
         ok: false,
         error: xhrRes.error,
@@ -411,18 +467,14 @@ export async function uploadMediaFile({ bucket, folder, file, onProgress }) {
       };
     }
 
-    return {
-      ok: true,
-      path: storagePath,
-      publicUrl: getPublicStorageUrl(bucket, storagePath),
-      error: null,
-    };
+    // Refresh token once and retry via official Supabase Storage client before failing
+    await supabase.auth.refreshSession().catch(() => {});
   }
 
   const { error } = await supabase.storage
     .from(bucket)
     .upload(storagePath, preparedFile, {
-      cacheControl: '31536000',
+      cacheControl: '3600',
       upsert: false,
       contentType: preparedFile.type || undefined,
     });
