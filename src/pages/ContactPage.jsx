@@ -215,7 +215,7 @@ export default function ContactPage() {
                           rel="noopener noreferrer"
                           className="link-editorial"
                         >
-                          Instagram ↗
+                          Instagram · @chitrakala__production ↗
                         </a>
                       )}
                       {contact.youtube && (

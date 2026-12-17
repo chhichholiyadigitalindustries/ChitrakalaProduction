@@ -681,6 +681,16 @@ export default function HomePage() {
                         WhatsApp Studio
                       </a>
                     )}
+                    {contact.instagram && (
+                      <a
+                        href={contact.instagram}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn"
+                      >
+                        Instagram ↗
+                      </a>
+                    )}
                     {c.showPhone !== false && (
                       <a href={normalizeTelHref(contact.phone)} className="btn">
                         {contact.phone || STUDIO_INFO.contact.phoneDisplay}

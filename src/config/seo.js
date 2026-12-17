@@ -122,7 +122,7 @@ export function buildStructuredData({ pathname = '/', breadcrumbs = [] }) {
       name: STUDIO_INFO.displayName,
       url: baseUrl,
       telephone: STUDIO_INFO.contact.phoneE164,
-      sameAs: [STUDIO_INFO.contact.referenceWebsite],
+      sameAs: [STUDIO_INFO.contact.referenceWebsite, STUDIO_INFO.contact.instagram],
       address: {
         '@type': 'PostalAddress',
         streetAddress: STUDIO_INFO.location.street,
@@ -141,7 +141,7 @@ export function buildStructuredData({ pathname = '/', breadcrumbs = [] }) {
       url: baseUrl,
       telephone: STUDIO_INFO.contact.phoneE164,
       image: STUDIO_INFO.socialPreviewImage,
-      sameAs: [STUDIO_INFO.contact.referenceWebsite],
+      sameAs: [STUDIO_INFO.contact.referenceWebsite, STUDIO_INFO.contact.instagram],
       address: {
         '@type': 'PostalAddress',
         streetAddress: STUDIO_INFO.location.street,

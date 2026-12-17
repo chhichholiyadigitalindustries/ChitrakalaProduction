@@ -80,7 +80,7 @@ export const DEFAULT_CONTACT_CMS = {
   state: STUDIO_INFO.location.state,
   mapsUrl: STUDIO_INFO.contact.googleMapsHref,
   openingHours: '',
-  instagram: '',
+  instagram: STUDIO_INFO.contact.instagram,
   youtube: '',
   facebook: '',
   referenceWebsite: STUDIO_INFO.contact.referenceWebsite,

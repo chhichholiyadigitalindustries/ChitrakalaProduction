@@ -34,6 +34,8 @@ export const STUDIO_INFO = {
     phoneHref: 'tel:+919812362098',
     whatsappHref:
       'https://wa.me/919812362098?text=Hello%20Chitrakala%20Production%2C%20we%20would%20like%20to%20share%20our%20wedding%20dates%20and%20enquire%20about%20coverage.',
+    instagram:
+      'https://www.instagram.com/chitrakala__production?utm_source=ig_web_button_share_sheet&jplx=ZDNlZDc0MzIxNw==',
     googleMapsHref:
       'https://www.google.com/maps/search/?api=1&query=Chitrakala+Production+Paras+Wali+Gali+Charkhi+Dadri+Haryana+127306',
     referenceWebsite: 'https://chitrakala-production.grexa.site/',

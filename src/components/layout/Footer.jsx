@@ -136,7 +136,7 @@ export default function Footer() {
                   rel="noopener noreferrer"
                   className="footer-link"
                 >
-                  Instagram ↗
+                  Instagram · @chitrakala__production ↗
                 </a>
               )}
               {contact.youtube && (
