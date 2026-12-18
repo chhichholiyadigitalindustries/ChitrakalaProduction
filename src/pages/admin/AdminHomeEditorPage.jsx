@@ -4,6 +4,7 @@ import {
   savePageSections,
 } from '../../services/admin/adminCmsService.js';
 import { toggleAlbumFeaturedStatus } from '../../services/admin/adminContentService.js';
+import { STORAGE_BUCKETS } from '../../services/storageService.js';
 import CmsImageField from '../../components/admin/CmsImageField.jsx';
 import { useToast } from '../../components/admin/ToastContext.jsx';
 import PageMeta from '../../components/ui/PageMeta.jsx';
@@ -318,6 +319,7 @@ export default function AdminHomeEditorPage() {
                       value={c.imageUrl}
                       onChange={(val) => updateSectionField('hero', 'imageUrl', val)}
                       defaultValue="/studio-media/full/5d3a1630.webp"
+                      bucket={STORAGE_BUCKETS.WEDDING_PHOTOS}
                       folder="home-hero"
                     />
                   </div>
@@ -387,6 +389,7 @@ export default function AdminHomeEditorPage() {
                           updateSectionField('intro_diptych', 'image1Url', val)
                         }
                         defaultValue="/studio-media/thumb/5d3a1620.webp"
+                        bucket={STORAGE_BUCKETS.WEDDING_PHOTOS}
                         folder="home-intro"
                       />
                       <CmsImageField
@@ -397,6 +400,7 @@ export default function AdminHomeEditorPage() {
                           updateSectionField('intro_diptych', 'image2Url', val)
                         }
                         defaultValue="/studio-media/thumb/cps-2422.webp"
+                        bucket={STORAGE_BUCKETS.WEDDING_PHOTOS}
                         folder="home-intro"
                       />
                     </div>
@@ -502,6 +506,7 @@ export default function AdminHomeEditorPage() {
                       value={c.imageUrl}
                       onChange={(val) => updateSectionField('philosophy', 'imageUrl', val)}
                       defaultValue="/studio-media/thumb/5d3a1654.webp"
+                      bucket={STORAGE_BUCKETS.WEDDING_PHOTOS}
                       folder="home-philosophy"
                     />
                   </div>
@@ -596,6 +601,7 @@ export default function AdminHomeEditorPage() {
                         updateSectionField('studio_services', 'imageUrl', val)
                       }
                       defaultValue="/studio-media/thumb/cps-2432.webp"
+                      bucket={STORAGE_BUCKETS.WEDDING_PHOTOS}
                       folder="home-studio"
                     />
                   </div>

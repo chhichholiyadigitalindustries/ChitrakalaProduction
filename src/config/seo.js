@@ -8,8 +8,12 @@ export function publicAsset(rawPath) {
   if (!rawPath || typeof rawPath !== 'string') return rawPath;
   if (/^(https?:|blob:|data:)/i.test(rawPath)) return rawPath;
   const base = (import.meta.env?.BASE_URL || '/').replace(/\/+$/, '');
-  const clean = rawPath.replace(/^\/+/, '');
-  return `${base}/${clean}`;
+  const baseSlug = base.replace(/^\/+/, '');
+  let clean = rawPath.replace(/^\/+/, '');
+  while (baseSlug && (clean === baseSlug || clean.startsWith(`${baseSlug}/`))) {
+    clean = clean.slice(baseSlug.length).replace(/^\/+/, '');
+  }
+  return base ? `${base}/${clean}` : `/${clean}`;
 }
 
 /**
@@ -37,7 +41,7 @@ export function buildPexelsSrcSet(rawUrl, widths = [600, 1000, 1400], format) {
 }
 
 const STUDIO_MEDIA_SLUG_RE =
-  /^(?:\/[^/]+)?\/studio-media\/(?:full|thumb|sm)\/([^/?#]+)\.webp$/i;
+  /^(?:\/[^/]+)*\/studio-media\/(?:full|thumb|sm)\/([^/?#]+)\.webp$/i;
 
 /**
  * Extracts clean responsive WebP and AVIF variants for local studio photographs

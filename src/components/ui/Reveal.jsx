@@ -27,7 +27,8 @@ export default function Reveal({
       !animEnabled ||
       typeof window === 'undefined' ||
       typeof IntersectionObserver === 'undefined' ||
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      el.getBoundingClientRect().top < window.innerHeight + 80
     ) {
       setVisible(true);
       return undefined;
@@ -42,7 +43,7 @@ export default function Reveal({
           }
         });
       },
-      { threshold: 0.08, rootMargin: '0px 0px -24px 0px' }
+      { threshold: 0.01, rootMargin: '120px 0px 120px 0px' }
     );
 
     observer.observe(el);

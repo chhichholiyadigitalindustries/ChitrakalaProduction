@@ -209,7 +209,7 @@ export default function HomePage() {
                     width={1680}
                     height={1111}
                     loading="eager"
-                    decoding="async"
+                    decoding="sync"
                     fetchPriority="high"
                     onError={(e) => {
                       if (
@@ -346,6 +346,8 @@ export default function HomePage() {
                         title={frame.title}
                         meta={frame.meta}
                         aspectRatio={frame.aspectRatio}
+                        eager
+                        priority={idx === 0}
                         sizes="(max-width: 640px) 92vw, 30vw"
                       />
                     </Reveal>

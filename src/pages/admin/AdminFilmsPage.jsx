@@ -479,8 +479,8 @@ export default function AdminFilmsPage() {
                 label="Film Thumbnail Cover"
                 value={form.thumbnail_url}
                 onChange={(val) => setForm((p) => ({ ...p, thumbnail_url: val }))}
-                bucket={STORAGE_BUCKETS.FILM_THUMBNAILS}
-                folder={form.slug || 'thumbnails'}
+                bucket={STORAGE_BUCKETS.WEDDING_PHOTOS}
+                folder={form.slug ? `film-thumb-${form.slug}` : 'film-thumbnails'}
               />
 
               <div className="field">

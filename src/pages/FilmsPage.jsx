@@ -181,6 +181,7 @@ export default function FilmsPage() {
                             film={film}
                             featured={isCinemaLead}
                             cinemaWide={isCinemaLead}
+                            eager={groupIdx === 0 && idx < 2}
                             onOpen={setActiveFilm}
                           />
                         </Reveal>

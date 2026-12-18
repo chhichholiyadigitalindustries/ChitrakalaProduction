@@ -132,6 +132,8 @@ export default function AboutPage() {
                     visionSec.content.imageTitle || STUDIO_CRAFT_PLACEHOLDER.alt
                   }
                   aspectRatio="4/5"
+                  eager
+                  priority
                   sizes="(max-width: 900px) 92vw, 46vw"
                   title={visionSec.content.imageTitle}
                   meta={visionSec.content.imageMeta}

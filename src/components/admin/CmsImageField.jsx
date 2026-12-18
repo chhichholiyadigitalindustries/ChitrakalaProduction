@@ -12,7 +12,7 @@ export default function CmsImageField({
   label,
   value,
   onChange,
-  bucket = STORAGE_BUCKETS.WEBSITE_ASSETS,
+  bucket = STORAGE_BUCKETS.WEDDING_PHOTOS,
   folder = 'cms',
   defaultValue = '',
   helperText = '',

@@ -31,18 +31,23 @@ export default function EditorialFrame({
   className = '',
 }) {
   const imgRef = useRef(null);
-  const [loaded, setLoaded] = useState(false);
+  const showImmediately = Boolean(eager || priority);
+  const [loaded, setLoaded] = useState(showImmediately);
   const [useFallback, setUseFallback] = useState(false);
 
   useEffect(() => {
     setUseFallback(false);
+    if (showImmediately) {
+      setLoaded(true);
+      return;
+    }
     const imgEl = imgRef.current;
     if (imgEl && imgEl.complete && imgEl.naturalWidth > 0) {
       setLoaded(true);
     } else {
       setLoaded(false);
     }
-  }, [src]);
+  }, [src, showImmediately]);
 
   const ratioClass = RATIO_CLASS_MAP[aspectRatio] || 'editorial-frame--ratio-4-5';
   const dims = INTRINSIC_DIMENSIONS[aspectRatio] || INTRINSIC_DIMENSIONS['4/5'];
@@ -83,8 +88,8 @@ export default function EditorialFrame({
           alt={alt}
           width={dims.width}
           height={dims.height}
-          loading={eager || priority ? 'eager' : 'lazy'}
-          decoding="async"
+          loading={showImmediately ? 'eager' : 'lazy'}
+          decoding={priority ? 'sync' : 'async'}
           fetchPriority={priority ? 'high' : undefined}
           onLoad={() => setLoaded(true)}
           onError={() => {
@@ -94,7 +99,7 @@ export default function EditorialFrame({
               setLoaded(true);
             }
           }}
-          className={`editorial-frame__img ${loaded ? 'is-loaded' : ''}`}
+          className={`editorial-frame__img ${showImmediately ? 'editorial-frame__img--eager ' : ''}${loaded ? 'is-loaded' : ''}`}
         />
       </picture>
       {onSelect && (

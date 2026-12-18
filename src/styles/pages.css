@@ -42,12 +42,13 @@
   object-fit: cover;
   object-position: center 24%;
   opacity: 0;
-  transform: scale(1.03);
+  transform: scale(1.015);
   transition:
-    opacity var(--duration-slow) var(--ease-editorial),
-    transform 1150ms var(--ease-editorial);
+    opacity 260ms var(--ease-editorial),
+    transform 480ms var(--ease-editorial);
 }
 
+.editorial-frame__img--eager,
 .editorial-frame__img.is-loaded {
   opacity: 1;
   transform: scale(1);
