@@ -1,79 +1,69 @@
-import { Suspense, lazy } from 'react';
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Suspense } from 'react';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import '../../styles/admin.css';
 import { AuthProvider } from '../../context/AuthContext.jsx';
+import { lazyWithRetry } from '../../lib/lazyRoute.js';
 import ProtectedAdminRoute from '../auth/ProtectedAdminRoute.jsx';
+import RouteErrorBoundary from '../ui/RouteErrorBoundary.jsx';
+import RouteFallback from '../ui/RouteFallback.jsx';
 import AdminLayout from './AdminLayout.jsx';
 import { ToastProvider } from './ToastContext.jsx';
 
-const AdminLoginPage = lazy(() =>
+const AdminLoginPage = lazyWithRetry(() =>
   import('../../pages/admin/AdminLoginPage.jsx')
 );
-const ForgotPasswordPage = lazy(() =>
+const ForgotPasswordPage = lazyWithRetry(() =>
   import('../../pages/admin/ForgotPasswordPage.jsx')
 );
-const ResetPasswordPage = lazy(() =>
+const ResetPasswordPage = lazyWithRetry(() =>
   import('../../pages/admin/ResetPasswordPage.jsx')
 );
-const AdminOverviewPage = lazy(() =>
+const AdminOverviewPage = lazyWithRetry(() =>
   import('../../pages/admin/AdminOverviewPage.jsx')
 );
-const AdminHomeEditorPage = lazy(() =>
+const AdminHomeEditorPage = lazyWithRetry(() =>
   import('../../pages/admin/AdminHomeEditorPage.jsx')
 );
-const AdminAboutEditorPage = lazy(() =>
+const AdminAboutEditorPage = lazyWithRetry(() =>
   import('../../pages/admin/AdminAboutEditorPage.jsx')
 );
-const AdminAlbumsPage = lazy(() =>
+const AdminAlbumsPage = lazyWithRetry(() =>
   import('../../pages/admin/AdminAlbumsPage.jsx')
 );
-const AdminGalleryPage = lazy(() =>
+const AdminGalleryPage = lazyWithRetry(() =>
   import('../../pages/admin/AdminGalleryPage.jsx')
 );
-const AdminFilmsPage = lazy(() =>
+const AdminFilmsPage = lazyWithRetry(() =>
   import('../../pages/admin/AdminFilmsPage.jsx')
 );
-const AdminServicesPage = lazy(() =>
+const AdminServicesPage = lazyWithRetry(() =>
   import('../../pages/admin/AdminServicesPage.jsx')
 );
-const AdminContactEditorPage = lazy(() =>
+const AdminContactEditorPage = lazyWithRetry(() =>
   import('../../pages/admin/AdminContactEditorPage.jsx')
 );
-const AdminCategoriesPage = lazy(() =>
+const AdminCategoriesPage = lazyWithRetry(() =>
   import('../../pages/admin/AdminCategoriesPage.jsx')
 );
-const AdminContentPage = lazy(() =>
+const AdminContentPage = lazyWithRetry(() =>
   import('../../pages/admin/AdminContentPage.jsx')
 );
-const AdminEnquiriesPage = lazy(() =>
+const AdminEnquiriesPage = lazyWithRetry(() =>
   import('../../pages/admin/AdminEnquiriesPage.jsx')
 );
-const AdminSettingsPage = lazy(() =>
+const AdminSettingsPage = lazyWithRetry(() =>
   import('../../pages/admin/AdminSettingsPage.jsx')
 );
 
-function AdminFallback() {
-  return (
-    <div
-      className="section surface-obsidian"
-      style={{
-        minHeight: '100vh',
-        display: 'grid',
-        placeItems: 'center',
-      }}
-      aria-busy="true"
-    >
-      <span className="eyebrow">Loading Studio Portal…</span>
-    </div>
-  );
-}
-
 export default function AdminRoutesShell() {
+  const { pathname } = useLocation();
+
   return (
     <AuthProvider>
       <ToastProvider>
-        <Suspense fallback={<AdminFallback />}>
-          <Routes>
+        <RouteErrorBoundary resetKey={pathname}>
+          <Suspense fallback={<RouteFallback label="Loading Studio Portal…" fullScreen />}>
+            <Routes>
             <Route path="login" element={<AdminLoginPage />} />
             <Route path="forgot-password" element={<ForgotPasswordPage />} />
             <Route path="reset-password" element={<ResetPasswordPage />} />
@@ -108,6 +98,7 @@ export default function AdminRoutesShell() {
             </Route>
           </Routes>
         </Suspense>
+        </RouteErrorBoundary>
       </ToastProvider>
     </AuthProvider>
   );

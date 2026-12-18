@@ -7,6 +7,7 @@ import {
 import { ROUTES } from '../../config/routes';
 import { STUDIO_INFO } from '../../config/studio';
 import { useSiteContent } from '../../context/SiteContentContext.jsx';
+import { prefetchRoute } from '../../lib/lazyRoute.js';
 import BrandMark, { MonogramCP } from '../ui/BrandMark';
 
 export default function Footer() {
@@ -70,7 +71,12 @@ export default function Footer() {
             <ul className="footer-list">
               {ROUTES.map((route) => (
                 <li key={route.path}>
-                  <Link to={route.path} className="footer-link">
+                  <Link
+                    to={route.path}
+                    className="footer-link"
+                    onMouseEnter={() => prefetchRoute(route.path)}
+                    onFocus={() => prefetchRoute(route.path)}
+                  >
                     {route.label}
                   </Link>
                 </li>
@@ -84,7 +90,12 @@ export default function Footer() {
               <ul className="footer-list">
                 {STUDIO_INFO.services.slice(0, 6).map((service) => (
                   <li key={service.id}>
-                    <Link to="/portfolio" className="footer-link">
+                    <Link
+                      to="/portfolio"
+                      className="footer-link"
+                      onMouseEnter={() => prefetchRoute('/portfolio')}
+                      onFocus={() => prefetchRoute('/portfolio')}
+                    >
                       {service.title}
                     </Link>
                   </li>

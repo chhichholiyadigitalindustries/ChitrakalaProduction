@@ -1,18 +1,25 @@
-import { useEffect } from 'react';
+import { Suspense, useEffect, useLayoutEffect } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { normalizeWhatsappHref } from '../../config/cmsDefaults.js';
 import { useSiteContent } from '../../context/SiteContentContext.jsx';
+import { prefetchPublicRoutesIdle } from '../../lib/lazyRoute.js';
 import Header from './Header';
 import Footer from './Footer';
 import EditorialCursor from '../ui/EditorialCursor';
+import RouteErrorBoundary from '../ui/RouteErrorBoundary.jsx';
+import RouteFallback from '../ui/RouteFallback.jsx';
 
 export default function Layout() {
   const { pathname } = useLocation();
   const { cms } = useSiteContent();
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, [pathname]);
+
+  useEffect(() => {
+    return prefetchPublicRoutesIdle();
+  }, []);
 
   const announcement = cms?.announcement;
 
@@ -44,8 +51,14 @@ export default function Layout() {
 
       <EditorialCursor />
       <Header />
-      <main id="main-content" key={pathname} className="site-main page-transition">
-        <Outlet />
+      <main id="main-content" className="site-main">
+        <RouteErrorBoundary resetKey={pathname}>
+          <Suspense fallback={<RouteFallback />}>
+            <div key={pathname} className="page-transition">
+              <Outlet />
+            </div>
+          </Suspense>
+        </RouteErrorBoundary>
       </main>
       <a
         href={normalizeWhatsappHref(cms?.contact?.whatsappNumber)}

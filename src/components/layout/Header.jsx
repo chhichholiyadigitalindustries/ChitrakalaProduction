@@ -3,6 +3,7 @@ import { Link, NavLink, useLocation } from 'react-router-dom';
 import { normalizeTelHref } from '../../config/cmsDefaults.js';
 import { ROUTES } from '../../config/routes';
 import { useSiteContent } from '../../context/SiteContentContext.jsx';
+import { prefetchRoute } from '../../lib/lazyRoute.js';
 import BrandMark from '../ui/BrandMark';
 
 export default function Header() {
@@ -59,6 +60,9 @@ export default function Header() {
               key={route.path}
               to={route.path}
               end={route.path === '/'}
+              onMouseEnter={() => prefetchRoute(route.path)}
+              onFocus={() => prefetchRoute(route.path)}
+              onTouchStart={() => prefetchRoute(route.path)}
               className={({ isActive }) =>
                 `nav-link ${isActive ? 'nav-link--active' : ''}`
               }
@@ -70,7 +74,13 @@ export default function Header() {
 
         <div className="header-actions">
           {showCta && (
-            <Link to="/contact" className="header-cta">
+            <Link
+              to="/contact"
+              className="header-cta"
+              onMouseEnter={() => prefetchRoute('/contact')}
+              onFocus={() => prefetchRoute('/contact')}
+              onTouchStart={() => prefetchRoute('/contact')}
+            >
               {ctaLabel}
             </Link>
           )}
@@ -99,6 +109,9 @@ export default function Header() {
               to={route.path}
               end={route.path === '/'}
               tabIndex={menuOpen ? 0 : -1}
+              onMouseEnter={() => prefetchRoute(route.path)}
+              onFocus={() => prefetchRoute(route.path)}
+              onTouchStart={() => prefetchRoute(route.path)}
               className={({ isActive }) =>
                 `nav-drawer__link ${isActive ? 'nav-drawer__link--active' : ''}`
               }
