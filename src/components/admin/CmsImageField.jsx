@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { publicAsset } from '../../config/seo.js';
+import { useAuth } from '../../context/AuthContext.jsx';
 import {
   BUCKET_RULES,
   STORAGE_BUCKETS,
@@ -18,11 +19,14 @@ export default function CmsImageField({
   helperText = '',
 }) {
   const { pushToast } = useToast();
+  const { status: authStatus, isAuthorizedAdmin } = useAuth();
   const fileRef = useRef(null);
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState(0);
   const [uploadError, setUploadError] = useState(null);
   const maxLabel = BUCKET_RULES[bucket]?.maxLabel || '20 MB';
+  const sessionRestoring = authStatus === 'loading';
+  const uploadDisabled = uploading || sessionRestoring || !isAuthorizedAdmin;
 
   const handleFileChange = async (e) => {
     const file = e.target.files?.[0];
@@ -115,10 +119,14 @@ export default function CmsImageField({
             <button
               type="button"
               className="admin-btn-sm"
-              disabled={uploading}
+              disabled={uploadDisabled}
               onClick={() => fileRef.current?.click()}
             >
-              {uploading ? `Uploading ${progress}%` : 'Upload Image'}
+              {sessionRestoring
+                ? 'Restoring Session…'
+                : uploading
+                ? `Uploading ${progress}%`
+                : 'Upload Image'}
             </button>
             <span style={{ fontSize: '0.78rem', color: 'var(--text-subtle)' }}>
               Maximum image size: {maxLabel}

@@ -480,9 +480,31 @@ export async function uploadMediaFile({ bucket, folder, file, onProgress }) {
     });
 
   if (error) {
+    let diagnosticHint = '';
+    if (/row-level security/i.test(error.message || '')) {
+      let adminFnResult = null;
+      let adminFnErr = null;
+      try {
+        const rpcRes = await supabase.rpc('is_active_admin');
+        adminFnResult = rpcRes.data;
+        adminFnErr = rpcRes.error;
+      } catch (err) {
+        adminFnErr = err;
+      }
+
+      const uid = sessionCheck.session.user?.id || 'unknown';
+      if (adminFnErr) {
+        diagnosticHint = ` (bucket: ${bucket}, uid: ${uid}, public.is_active_admin() error: ${adminFnErr.message})`;
+      } else if (adminFnResult === false) {
+        diagnosticHint = ` (bucket: ${bucket}, uid: ${uid}, public.is_active_admin() returned false — verify admin_users.user_id = ${uid}, is_active = true, role IN ('SUPER_ADMIN','ADMIN'), and SECURITY DEFINER on public.is_active_admin())`;
+      } else if (adminFnResult === true) {
+        diagnosticHint = ` (bucket: ${bucket}, uid: ${uid}, public.is_active_admin() returned true — check storage.objects RLS policies for bucket "${bucket}")`;
+      }
+    }
+
     return {
       ok: false,
-      error: error.message,
+      error: `${error.message}${diagnosticHint}`,
       path: null,
       publicUrl: null,
     };
