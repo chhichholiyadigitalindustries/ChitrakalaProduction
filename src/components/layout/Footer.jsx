@@ -175,26 +175,46 @@ export default function Footer() {
         </div>
 
         <div className="footer-bottom">
-          <span
-            onDoubleClick={openHiddenAdmin}
-            onPointerDown={startHoldTimer}
-            onPointerUp={clearHoldTimer}
-            onPointerLeave={clearHoldTimer}
-            onPointerCancel={clearHoldTimer}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '0.65rem',
-              userSelect: 'none',
-            }}
-          >
-            <MonogramCP size={20} />
-            <span>
-              {branding.copyrightText?.trim() ||
-                `© ${year} ${branding.displayName || STUDIO_INFO.displayName}`}
+          <div className="footer-bottom__legal">
+            <span
+              onDoubleClick={openHiddenAdmin}
+              onPointerDown={startHoldTimer}
+              onPointerUp={clearHoldTimer}
+              onPointerLeave={clearHoldTimer}
+              onPointerCancel={clearHoldTimer}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.65rem',
+                userSelect: 'none',
+              }}
+            >
+              <MonogramCP size={20} />
+              <span>
+                {branding.copyrightText?.trim() ||
+                  `© ${year} ${branding.displayName || STUDIO_INFO.displayName}`}
+              </span>
             </span>
-          </span>
-          <span>
+
+            <div className="footer-credit">
+              <span className="footer-credit__line">
+                Powered by{' '}
+                <a
+                  href="https://chhichholiyadigitalindustries.github.io/chhichholiyadigitalindustries/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="footer-credit__link"
+                >
+                  CDI
+                </a>
+              </span>
+              <span className="footer-credit__company">
+                CHHICHHOLIYA DIGITAL INDUSTRIES
+              </span>
+            </div>
+          </div>
+
+          <span className="footer-bottom__location">
             {contact.city || STUDIO_INFO.location.city} ·{' '}
             {contact.state || STUDIO_INFO.location.state}
           </span>
