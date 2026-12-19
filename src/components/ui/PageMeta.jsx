@@ -33,6 +33,10 @@ export default function PageMeta({
   robots = 'index, follow',
   breadcrumbs,
   ogImage,
+  ogType = 'website',
+  canonicalUrl: explicitCanonical,
+  keywords,
+  article = null,
 }) {
   const { pathname } = useLocation();
   const { cms } = useSiteContent();
@@ -53,20 +57,32 @@ export default function PageMeta({
     document.title = fullTitle;
 
     const baseUrl = STUDIO_INFO.siteUrl.replace(/\/$/, '');
-    const canonicalUrl = `${baseUrl}${pathname === '/' ? '/' : pathname}`;
+    const canonicalUrl =
+      explicitCanonical?.trim() ||
+      `${baseUrl}${pathname === '/' ? '/' : pathname}`;
 
     upsertMeta('name', 'description', effectiveDesc);
+    if (keywords) upsertMeta('name', 'keywords', keywords);
     upsertMeta('name', 'robots', robots);
     upsertLink('canonical', canonicalUrl);
 
     // Open Graph
-    upsertMeta('property', 'og:type', 'website');
+    upsertMeta('property', 'og:type', ogType);
     upsertMeta('property', 'og:site_name', siteDisplayName);
     upsertMeta('property', 'og:locale', 'en_IN');
     upsertMeta('property', 'og:title', fullTitle);
     upsertMeta('property', 'og:description', effectiveDesc);
     upsertMeta('property', 'og:url', canonicalUrl);
     upsertMeta('property', 'og:image', effectiveOgImage);
+    if (ogType === 'article' && article?.datePublished) {
+      upsertMeta('property', 'article:published_time', article.datePublished);
+    }
+    if (ogType === 'article' && article?.dateModified) {
+      upsertMeta('property', 'article:modified_time', article.dateModified);
+    }
+    if (ogType === 'article' && article?.category) {
+      upsertMeta('property', 'article:section', article.category);
+    }
 
     // Twitter
     upsertMeta('name', 'twitter:card', 'summary_large_image');
@@ -87,6 +103,7 @@ export default function PageMeta({
     const schema = buildStructuredData({
       pathname,
       breadcrumbs: defaultCrumbs,
+      article: article ? { ...article, canonicalUrl } : null,
     });
 
     let script = document.getElementById('chitrakala-jsonld');
@@ -106,6 +123,10 @@ export default function PageMeta({
     robots,
     breadcrumbs,
     pathname,
+    ogType,
+    explicitCanonical,
+    keywords,
+    article,
   ]);
 
   return null;

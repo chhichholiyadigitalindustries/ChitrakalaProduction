@@ -13,10 +13,11 @@ const SIDEBAR_ITEMS = [
   { path: '/admin/dashboard/albums', label: 'Wedding Albums', code: '05' },
   { path: '/admin/dashboard/gallery', label: 'Photo Gallery', code: '06' },
   { path: '/admin/dashboard/films', label: 'Films & Videos', code: '07' },
-  { path: '/admin/dashboard/services', label: 'Services', code: '08' },
-  { path: '/admin/dashboard/contact', label: 'Contact Info', code: '09' },
-  { path: '/admin/dashboard/settings', label: 'Website & SEO', code: '10' },
-  { path: '/admin/dashboard/enquiries', label: 'Enquiries', code: '11' },
+  { path: '/admin/dashboard/blogs', label: 'Blog Management', code: '08' },
+  { path: '/admin/dashboard/services', label: 'Services', code: '09' },
+  { path: '/admin/dashboard/contact', label: 'Contact Info', code: '10' },
+  { path: '/admin/dashboard/settings', label: 'Website & SEO', code: '11' },
+  { path: '/admin/dashboard/enquiries', label: 'Enquiries', code: '12' },
 ];
 
 export default function AdminLayout() {

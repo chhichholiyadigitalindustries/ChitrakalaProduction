@@ -69,6 +69,11 @@ export const DEFAULT_SEO_SETTINGS = {
       description:
         'Watch cinematic wedding films, wedding highlights, pre-wedding films, and wedding videography previews by Chitrakala Production in Charkhi Dadri, Haryana.',
     },
+    blog: {
+      title: 'Stories, Ideas & Inspiration — Photography Blog',
+      description:
+        'Explore photography insights, creative inspiration, wedding stories and helpful guides from Chitrakala Production in Charkhi Dadri, Haryana.',
+    },
     contact: {
       title: 'Contact & Booking — Wedding Photographer in Charkhi Dadri',
       description:

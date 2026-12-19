@@ -145,7 +145,7 @@ function mergeSettingsIntoBundle(settings = {}, pagesRows = [], sectionsRows = [
 
   const seoPages = { ...base.seo.pages };
   const settingSeoPages = settings.site_seo?.pages || {};
-  ['home', 'about', 'director', 'portfolio', 'films', 'contact'].forEach((pk) => {
+  ['home', 'about', 'director', 'portfolio', 'films', 'blog', 'contact'].forEach((pk) => {
     const row = pageMap[pk];
     const rowTitle = useDraft ? row?.draft_seo_title || row?.seo_title : row?.seo_title;
     const rowDesc = useDraft

@@ -39,6 +39,9 @@ const AdminGalleryPage = lazyWithRetry(() =>
 const AdminFilmsPage = lazyWithRetry(() =>
   import('../../pages/admin/AdminFilmsPage.jsx')
 );
+const AdminBlogPage = lazyWithRetry(() =>
+  import('../../pages/admin/AdminBlogPage.jsx')
+);
 const AdminServicesPage = lazyWithRetry(() =>
   import('../../pages/admin/AdminServicesPage.jsx')
 );
@@ -84,6 +87,7 @@ export default function AdminRoutesShell() {
                 <Route path="albums" element={<AdminAlbumsPage />} />
                 <Route path="gallery" element={<AdminGalleryPage />} />
                 <Route path="films" element={<AdminFilmsPage />} />
+                <Route path="blogs" element={<AdminBlogPage />} />
                 <Route path="services" element={<AdminServicesPage />} />
                 <Route path="contact" element={<AdminContactEditorPage />} />
                 <Route path="categories" element={<AdminCategoriesPage />} />

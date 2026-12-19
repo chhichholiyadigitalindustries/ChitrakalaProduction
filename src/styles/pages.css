@@ -1646,6 +1646,241 @@
   align-content: start;
 }
 
+/* =========================================================
+   Public Blog & Article Prose
+   ========================================================= */
+.blog-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2.75rem 2.25rem;
+}
+
+@media (min-width: 720px) {
+  .blog-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1100px) {
+  .blog-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.blog-card {
+  display: grid;
+  gap: 0.9rem;
+  align-content: start;
+}
+
+.blog-card__media {
+  display: block;
+}
+
+.blog-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding-top: 0.2rem;
+}
+
+.blog-card__date {
+  font-size: var(--text-xs);
+  color: var(--text-subtle);
+}
+
+.blog-card__title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(1.35rem, 2vw, 1.65rem);
+  font-weight: 500;
+  line-height: 1.24;
+  color: var(--text-ivory);
+  transition: color var(--duration-fast) var(--ease-editorial);
+}
+
+.blog-card:hover .blog-card__title a {
+  color: var(--accent-champagne);
+}
+
+.blog-card__excerpt {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.68;
+  color: var(--text-muted);
+}
+
+.blog-card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 0.25rem;
+}
+
+.blog-card__readtime {
+  font-size: var(--text-xs);
+  color: var(--text-subtle);
+}
+
+.blog-breadcrumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--text-xs);
+  color: var(--text-subtle);
+}
+
+.blog-breadcrumbs a {
+  color: var(--accent-champagne);
+}
+
+.blog-breadcrumbs a:hover {
+  text-decoration: underline;
+}
+
+.blog-prose {
+  font-size: 1.0625rem;
+  line-height: 1.82;
+  color: var(--text-ivory);
+  display: grid;
+  gap: 1.25rem;
+}
+
+.blog-prose h2 {
+  margin: 1.25rem 0 0.25rem;
+  font-family: var(--font-serif);
+  font-size: clamp(1.55rem, 2.5vw, 2.15rem);
+  font-weight: 500;
+  line-height: 1.22;
+  color: var(--text-ivory);
+}
+
+.blog-prose h3 {
+  margin: 0.9rem 0 0.15rem;
+  font-family: var(--font-serif);
+  font-size: clamp(1.25rem, 2vw, 1.6rem);
+  font-weight: 500;
+  line-height: 1.28;
+  color: var(--accent-champagne);
+}
+
+.blog-prose p {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.blog-prose ul,
+.blog-prose ol {
+  margin: 0.25rem 0 0.5rem;
+  padding-left: 1.5rem;
+  color: var(--text-muted);
+  display: grid;
+  gap: 0.5rem;
+}
+
+.blog-prose a {
+  color: var(--accent-champagne);
+  border-bottom: 1px solid rgba(200, 179, 147, 0.4);
+}
+
+.blog-prose a:hover {
+  color: var(--text-ivory);
+  border-bottom-color: var(--text-ivory);
+}
+
+.blog-inline-figure,
+.blog-prose figure {
+  margin: 1.35rem 0;
+  display: grid;
+  gap: 0.65rem;
+}
+
+.blog-inline-figure img,
+.blog-prose img {
+  width: 100%;
+  height: auto;
+  max-height: 78vh;
+  object-fit: cover;
+  border: 1px solid var(--border-dark);
+  background-color: var(--bg-charcoal);
+  cursor: zoom-in;
+}
+
+.blog-inline-figure figcaption,
+.blog-prose figcaption {
+  font-size: 0.84rem;
+  color: var(--text-subtle);
+  line-height: 1.5;
+}
+
+.blog-article-gallery {
+  margin-top: 3.5rem;
+  padding-top: 3rem;
+  border-top: 1px solid var(--border-dark);
+}
+
+.blog-images-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+}
+
+@media (min-width: 720px) {
+  .blog-images-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.blog-footer-meta {
+  margin-top: 3rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--border-dark);
+  display: grid;
+  gap: 1.5rem;
+}
+
+.blog-tags-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.blog-tags-row__label {
+  font-size: var(--text-xs);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent-champagne);
+  margin-right: 0.35rem;
+}
+
+.blog-tag-chip {
+  padding: 0.3rem 0.72rem;
+  border: 1px solid var(--border-dark);
+  background-color: var(--bg-charcoal);
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+.blog-share-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.blog-share-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
 :root[data-anim-enabled='false'] .hero__line,
 :root[data-anim-enabled='false'] .hero__eyebrow-in,
 :root[data-anim-enabled='false'] .hero__tagline-in,

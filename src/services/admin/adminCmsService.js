@@ -206,7 +206,7 @@ export async function loadAdminCmsState() {
   });
 
   const seoPages = { ...DEFAULT_SEO_SETTINGS.pages };
-  ['home', 'about', 'director', 'portfolio', 'films', 'contact'].forEach((pk) => {
+  ['home', 'about', 'director', 'portfolio', 'films', 'blog', 'contact'].forEach((pk) => {
     const row = pageMap[pk];
     seoPages[pk] = {
       ...seoPages[pk],

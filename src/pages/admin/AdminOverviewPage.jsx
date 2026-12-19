@@ -113,6 +113,9 @@ export default function AdminOverviewPage() {
           <Link to="/admin/dashboard/films" className="btn">
             + Add Wedding Film
           </Link>
+          <Link to="/admin/dashboard/blogs" className="btn">
+            + Write Blog Article
+          </Link>
           <Link to="/admin/dashboard/categories" className="btn">
             Manage Categories
           </Link>

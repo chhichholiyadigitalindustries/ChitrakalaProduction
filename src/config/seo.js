@@ -115,9 +115,15 @@ export function buildResponsiveImageSources(
  * Builds verified JSON-LD structured data without inventing ratings,
  * reviews, business hours, awards, or founding dates.
  */
-export function buildStructuredData({ pathname = '/', breadcrumbs = [] }) {
+export function buildStructuredData({
+  pathname = '/',
+  breadcrumbs = [],
+  article = null,
+}) {
   const baseUrl = STUDIO_INFO.siteUrl.replace(/\/$/, '');
-  const currentUrl = `${baseUrl}${pathname === '/' ? '' : pathname}`;
+  const currentUrl = article?.canonicalUrl
+    ? article.canonicalUrl
+    : `${baseUrl}${pathname === '/' ? '' : pathname}`;
 
   const graph = [
     {
@@ -186,6 +192,29 @@ export function buildStructuredData({ pathname = '/', breadcrumbs = [] }) {
       about: { '@id': `${baseUrl}/#localbusiness` },
     },
   ];
+
+  if (article) {
+    graph.push({
+      '@type': 'BlogPosting',
+      '@id': `${currentUrl}#article`,
+      mainEntityOfPage: {
+        '@type': 'WebPage',
+        '@id': `${currentUrl}#webpage`,
+      },
+      headline: article.headline,
+      description: article.description,
+      image: article.images && article.images.length > 0 ? article.images : [STUDIO_INFO.socialPreviewImage],
+      datePublished: article.datePublished || undefined,
+      dateModified: article.dateModified || article.datePublished || undefined,
+      author: {
+        '@type': 'Person',
+        name: article.authorName || 'Sanjay',
+      },
+      publisher: { '@id': `${baseUrl}/#organization` },
+      articleSection: article.category || undefined,
+      keywords: article.keywords || undefined,
+    });
+  }
 
   if (breadcrumbs.length > 0) {
     graph.push({

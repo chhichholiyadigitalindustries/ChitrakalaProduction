@@ -18,6 +18,7 @@ const SEO_PAGE_LABELS = [
   { key: 'director', label: 'Director Profile Page' },
   { key: 'portfolio', label: 'Weddings & Portfolio Page' },
   { key: 'films', label: 'Films & Videos Page' },
+  { key: 'blog', label: 'Blog Index Page' },
   { key: 'contact', label: 'Contact Page' },
 ];
 

@@ -80,7 +80,7 @@
 .nav-desktop {
   display: none;
   align-items: center;
-  gap: clamp(1.35rem, 2vw, 2.35rem);
+  gap: clamp(1rem, 1.65vw, 1.9rem);
 }
 
 @media (min-width: 960px) {
@@ -257,6 +257,8 @@
 .nav-drawer--open .nav-drawer__link:nth-child(3) { transition-delay: 140ms; }
 .nav-drawer--open .nav-drawer__link:nth-child(4) { transition-delay: 185ms; }
 .nav-drawer--open .nav-drawer__link:nth-child(5) { transition-delay: 230ms; }
+.nav-drawer--open .nav-drawer__link:nth-child(6) { transition-delay: 270ms; }
+.nav-drawer--open .nav-drawer__link:nth-child(7) { transition-delay: 310ms; }
 
 .nav-drawer__link--active,
 .nav-drawer__link:hover {

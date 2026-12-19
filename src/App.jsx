@@ -18,6 +18,8 @@ const PortfolioPage = lazyWithRetry(
 );
 const AlbumDetailPage = lazyWithRetry(() => import('./pages/AlbumDetailPage.jsx'));
 const FilmsPage = lazyWithRetry(() => import('./pages/FilmsPage.jsx'), ['/films']);
+const BlogPage = lazyWithRetry(() => import('./pages/BlogPage.jsx'), ['/blog']);
+const BlogDetailPage = lazyWithRetry(() => import('./pages/BlogDetailPage.jsx'));
 const ContactPage = lazyWithRetry(
   () => import('./pages/ContactPage.jsx'),
   ['/contact']
@@ -43,6 +45,8 @@ export default function App() {
             <Route path="/portfolio" element={<PortfolioPage />} />
             <Route path="/portfolio/:slug" element={<AlbumDetailPage />} />
             <Route path="/films" element={<FilmsPage />} />
+            <Route path="/blog" element={<BlogPage />} />
+            <Route path="/blog/:slug" element={<BlogDetailPage />} />
             <Route path="/contact" element={<ContactPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
