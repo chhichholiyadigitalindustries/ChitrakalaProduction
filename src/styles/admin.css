@@ -927,3 +927,53 @@
   font-size: 0.76rem;
   color: var(--text-muted);
 }
+
+/* =========================================================
+   Category Gallery Pill Strip
+   ========================================================= */
+.admin-cat-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.admin-cat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.52rem 0.85rem;
+  min-height: 38px;
+  border: 1px solid var(--border-dark);
+  background-color: var(--bg-obsidian);
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition:
+    border-color 180ms ease,
+    background-color 180ms ease,
+    color 180ms ease;
+}
+
+.admin-cat-pill:hover {
+  border-color: var(--accent-champagne-soft);
+  color: var(--text-ivory);
+}
+
+.admin-cat-pill--active {
+  border-color: var(--accent-champagne);
+  background-color: var(--accent-champagne-tint);
+  color: var(--accent-champagne);
+}
+
+.admin-cat-pill__count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.45rem;
+  padding: 0.08rem 0.38rem;
+  font-size: 0.68rem;
+  border: 1px solid rgba(246, 241, 233, 0.14);
+  background-color: rgba(246, 241, 233, 0.05);
+  color: inherit;
+}

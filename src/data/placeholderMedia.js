@@ -6,16 +6,12 @@
  * Zero fictional client names, testimonials, or wedding dates are invented.
  */
 
+import { PHOTOGRAPHY_CATEGORIES } from '../config/photographyCategories.js';
 import { publicAsset } from '../config/seo.js';
 
 export const WEDDING_CATEGORIES = [
   'All Stories',
-  'Weddings',
-  'Pre-Weddings',
-  'Engagements',
-  'Bridal Portraits',
-  'Groom Portraits',
-  'Baby & Family',
+  ...PHOTOGRAPHY_CATEGORIES,
 ];
 
 export const FILM_CATEGORIES = [

@@ -35,7 +35,7 @@ const EMPTY_FORM = {
   description: '',
   event_date: '',
   event_location: '',
-  category: 'Weddings',
+  category: 'Wedding Photography',
   is_featured: false,
   display_order: 0,
 };

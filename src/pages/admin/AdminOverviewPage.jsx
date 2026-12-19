@@ -104,6 +104,9 @@ export default function AdminOverviewPage() {
           <h2 className="heading-md">Quick Actions</h2>
         </div>
         <div className="admin-row-actions">
+          <Link to="/admin/dashboard/gallery" className="btn btn--primary">
+            + Upload Category Photos
+          </Link>
           <Link to="/admin/dashboard/albums" className="btn">
             + Create Wedding Album
           </Link>

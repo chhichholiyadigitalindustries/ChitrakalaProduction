@@ -65,7 +65,9 @@ CREATE TRIGGER trg_albums_updated_at
 
 CREATE TABLE IF NOT EXISTS public.album_images (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  album_id UUID NOT NULL REFERENCES public.albums(id) ON DELETE CASCADE,
+  album_id UUID REFERENCES public.albums(id) ON DELETE CASCADE,
+  category TEXT,
+  is_published BOOLEAN NOT NULL DEFAULT true,
   image_url TEXT NOT NULL CHECK (char_length(trim(image_url)) > 0),
   storage_path TEXT,
   image_title TEXT,
@@ -77,7 +79,15 @@ CREATE TABLE IF NOT EXISTS public.album_images (
 );
 
 ALTER TABLE public.album_images
+  ALTER COLUMN album_id DROP NOT NULL;
+
+ALTER TABLE public.album_images
+  ADD COLUMN IF NOT EXISTS category TEXT,
+  ADD COLUMN IF NOT EXISTS is_published BOOLEAN NOT NULL DEFAULT true,
   ADD COLUMN IF NOT EXISTS is_featured BOOLEAN NOT NULL DEFAULT false;
+
+CREATE INDEX IF NOT EXISTS idx_album_images_category_published_order
+  ON public.album_images (category, is_published, display_order, created_at DESC);
 
 CREATE INDEX IF NOT EXISTS idx_album_images_album_order
   ON public.album_images (album_id, display_order, created_at);
@@ -261,9 +271,17 @@ DROP POLICY IF EXISTS "Public read published album images" ON public.album_image
 CREATE POLICY "Public read published album images"
   ON public.album_images FOR SELECT TO anon, authenticated
   USING (
-    EXISTS (
-      SELECT 1 FROM public.albums a
-      WHERE a.id = album_images.album_id AND a.is_published = true
+    (
+      album_id IS NOT NULL
+      AND EXISTS (
+        SELECT 1 FROM public.albums a
+        WHERE a.id = album_images.album_id AND a.is_published = true
+      )
+    )
+    OR (
+      album_id IS NULL
+      AND is_published = true
+      AND category IS NOT NULL
     )
   );
 
@@ -458,6 +476,10 @@ AS $$
 DECLARE
   existing_count INTEGER;
 BEGIN
+  IF NEW.album_id IS NULL THEN
+    RETURN NEW;
+  END IF;
+
   SELECT COUNT(*) INTO existing_count
   FROM public.album_images
   WHERE album_id = NEW.album_id;
@@ -508,6 +530,10 @@ AS $$
 DECLARE
   remaining_count INTEGER;
 BEGIN
+  IF OLD.album_id IS NULL THEN
+    RETURN OLD;
+  END IF;
+
   SELECT COUNT(*) INTO remaining_count
   FROM public.album_images
   WHERE album_id = OLD.album_id;
@@ -532,12 +558,17 @@ CREATE TRIGGER trg_album_images_unpublish_below_5
 -- ------------------------------------------------------------------------------
 INSERT INTO public.categories (name, slug, scope, display_order, is_active)
 VALUES
-  ('Weddings', 'weddings', 'album', 1, true),
-  ('Pre-Weddings', 'pre-weddings', 'album', 2, true),
-  ('Engagements', 'engagements', 'album', 3, true),
-  ('Bridal Portraits', 'bridal-portraits', 'album', 4, true),
-  ('Groom Portraits', 'groom-portraits', 'album', 5, true),
-  ('Baby & Family', 'baby-and-family', 'album', 6, true),
+  ('Wedding Photography', 'wedding-photography', 'album', 1, true),
+  ('Pre-Wedding', 'pre-wedding', 'album', 2, true),
+  ('Ring Ceremony', 'ring-ceremony', 'album', 3, true),
+  ('Fashion Shoot', 'fashion-shoot', 'album', 4, true),
+  ('Event Photography', 'event-photography', 'album', 5, true),
+  ('Portrait Photography', 'portrait-photography', 'album', 6, true),
+  ('Product Photography', 'product-photography', 'album', 7, true),
+  ('Maternity Shoot', 'maternity-shoot', 'album', 8, true),
+  ('Baby Shoot', 'baby-shoot', 'album', 9, true),
+  ('Birthday Shoot', 'birthday-shoot', 'album', 10, true),
+  ('Food Photography', 'food-photography', 'album', 11, true),
   ('Wedding Highlights', 'wedding-highlights', 'film', 1, true),
   ('Wedding Teasers', 'wedding-teasers', 'film', 2, true),
   ('Pre-Wedding Films', 'pre-wedding-films', 'film', 3, true),

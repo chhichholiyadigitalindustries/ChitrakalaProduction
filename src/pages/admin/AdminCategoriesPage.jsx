@@ -3,6 +3,7 @@ import {
   createAdminCategory,
   deleteAdminCategory,
   listAdminCategories,
+  syncDefaultPhotographyCategories,
   updateAdminCategory,
 } from '../../services/admin/adminCategoryService.js';
 import { slugify } from '../../services/admin/adminDashboardService.js';
@@ -32,6 +33,7 @@ export default function AdminCategoriesPage() {
 
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const [syncingDefaults, setSyncingDefaults] = useState(false);
 
   const loadCategories = useCallback(async () => {
     setLoading(true);
@@ -46,6 +48,21 @@ export default function AdminCategoriesPage() {
   useEffect(() => {
     loadCategories();
   }, [loadCategories]);
+
+  const handleSync11Categories = async () => {
+    setSyncingDefaults(true);
+    const res = await syncDefaultPhotographyCategories();
+    setSyncingDefaults(false);
+    if (!res.ok) {
+      pushToast({ title: 'Sync Failed', message: res.error, type: 'error' });
+      return;
+    }
+    pushToast({
+      title: 'Categories Updated',
+      message: 'All 11 photography categories are now active.',
+    });
+    loadCategories();
+  };
 
   const openCreate = () => {
     setEditingCat(null);
@@ -138,9 +155,19 @@ export default function AdminCategoriesPage() {
             Categories
           </h1>
         </div>
-        <button type="button" className="btn btn--primary" onClick={openCreate}>
-          + Add Category
-        </button>
+        <div className="admin-row-actions">
+          <button
+            type="button"
+            className="btn"
+            onClick={handleSync11Categories}
+            disabled={syncingDefaults}
+          >
+            {syncingDefaults ? 'Syncing…' : 'Sync 11 Photography Categories'}
+          </button>
+          <button type="button" className="btn btn--primary" onClick={openCreate}>
+            + Add Category
+          </button>
+        </div>
       </div>
 
       {!configured && (

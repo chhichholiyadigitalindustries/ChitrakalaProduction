@@ -1040,6 +1040,12 @@
 .portfolio-masonry {
   columns: 1;
   column-gap: 2.25rem;
+  animation: albumFadeUp 420ms var(--ease-editorial) both;
+}
+
+.portfolio-albums-subsection {
+  padding-top: 3rem;
+  border-top: 1px solid var(--border-dark);
 }
 
 @media (min-width: 680px) {

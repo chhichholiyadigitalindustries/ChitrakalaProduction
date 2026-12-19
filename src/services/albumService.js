@@ -1,3 +1,7 @@
+import {
+  ALL_CATEGORIES_LABEL,
+  PHOTOGRAPHY_CATEGORIES,
+} from '../config/photographyCategories.js';
 import { publicAsset } from '../config/seo.js';
 import { WEDDING_ALBUMS, WEDDING_CATEGORIES } from '../data/placeholderMedia.js';
 import { cachedQuery, getCachedQuery } from '../lib/queryCache.js';
@@ -7,14 +11,24 @@ import {
   resolveStorageImageUrl,
 } from './storageService.js';
 
+const LEGACY_CATEGORY_SET = new Set([
+  'Weddings',
+  'Pre-Weddings',
+  'Engagements',
+  'Bridal Portraits',
+  'Groom Portraits',
+  'Baby & Family',
+]);
+
 export async function fetchPublicAlbumCategories() {
+  const defaultList = [ALL_CATEGORIES_LABEL, ...PHOTOGRAPHY_CATEGORIES];
   if (!isSupabaseConfigured()) {
-    return WEDDING_CATEGORIES;
+    return defaultList;
   }
 
   return cachedQuery('albums:categories', async () => {
     const supabase = await getSupabaseClient();
-    if (!supabase) return WEDDING_CATEGORIES;
+    if (!supabase) return defaultList;
 
     const { data, error } = await supabase
       .from('categories')
@@ -24,10 +38,18 @@ export async function fetchPublicAlbumCategories() {
       .order('display_order', { ascending: true });
 
     if (error || !data || data.length === 0) {
-      return WEDDING_CATEGORIES;
+      return defaultList;
     }
 
-    return ['All Stories', ...data.map((row) => row.name)];
+    const dbNames = data.map((row) => row.name).filter(Boolean);
+    const hasOnlyLegacyDefaults =
+      dbNames.length > 0 && dbNames.every((name) => LEGACY_CATEGORY_SET.has(name));
+
+    if (hasOnlyLegacyDefaults) {
+      return defaultList;
+    }
+
+    return [ALL_CATEGORIES_LABEL, ...dbNames];
   });
 }
 
@@ -137,23 +159,32 @@ function mapAlbumList(rows) {
 }
 
 function filterAlbumsByCategory(albums, category) {
-  if (!category || category === 'All Stories') return albums;
+  if (
+    !category ||
+    category === 'All Stories' ||
+    category === ALL_CATEGORIES_LABEL
+  ) {
+    return albums;
+  }
   return albums.filter((album) => album.category === category);
 }
 
-export async function fetchPublishedAlbums({ category = 'All Stories' } = {}) {
+export async function fetchPublishedAlbums({
+  category = 'All Stories',
+  includeShowcase = true,
+} = {}) {
   if (!isSupabaseConfigured()) {
     return {
-      data: filterAlbumsByCategory(WEDDING_ALBUMS, category),
+      data: includeShowcase ? filterAlbumsByCategory(WEDDING_ALBUMS, category) : [],
       source: 'placeholder-preview',
       error: null,
     };
   }
 
-  const allRes = await cachedQuery('albums:published:all', async () => {
+  const allRes = await cachedQuery('albums:published:db', async () => {
     const supabase = await getSupabaseClient();
     if (!supabase) {
-      return { data: WEDDING_ALBUMS, source: 'placeholder-preview', error: null };
+      return { data: [], source: 'placeholder-preview', error: null };
     }
 
     const { data, error } = await supabase
@@ -172,11 +203,8 @@ export async function fetchPublishedAlbums({ category = 'All Stories' } = {}) {
     }
 
     const albums = mapAlbumList(data);
-    const dbSlugs = new Set(albums.map((a) => a.slug));
-    const studioShowcase = WEDDING_ALBUMS.filter((a) => !dbSlugs.has(a.slug));
-
     return {
-      data: [...albums, ...studioShowcase],
+      data: albums,
       source: albums.length > 0 ? 'supabase' : 'studio-showcase',
       error: null,
     };
@@ -186,8 +214,15 @@ export async function fetchPublishedAlbums({ category = 'All Stories' } = {}) {
     return allRes;
   }
 
+  let list = allRes.data || [];
+  if (includeShowcase) {
+    const dbSlugs = new Set(list.map((a) => a.slug));
+    const studioShowcase = WEDDING_ALBUMS.filter((a) => !dbSlugs.has(a.slug));
+    list = [...list, ...studioShowcase];
+  }
+
   return {
-    data: filterAlbumsByCategory(allRes.data, category),
+    data: filterAlbumsByCategory(list, category),
     source: allRes.source,
     error: null,
   };
@@ -202,14 +237,14 @@ export async function fetchFeaturedAlbum() {
     };
   }
 
-  const cachedAll = getCachedQuery('albums:published:all');
-  if (cachedAll && !cachedAll.error) {
+  const cachedDb = getCachedQuery('albums:published:db');
+  if (cachedDb && !cachedDb.error && cachedDb.data?.length > 0) {
     return {
       data:
-        cachedAll.data.find((album) => album.featured) ||
-        cachedAll.data[0] ||
+        cachedDb.data.find((album) => album.featured) ||
+        cachedDb.data[0] ||
         null,
-      source: cachedAll.source,
+      source: cachedDb.source,
       error: null,
     };
   }

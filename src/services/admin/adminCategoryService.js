@@ -1,11 +1,22 @@
+import { PHOTOGRAPHY_CATEGORY_DEFINITIONS } from '../../config/photographyCategories.js';
+import { clearPublicQueryCache } from '../../lib/queryCache.js';
 import { supabase } from '../../lib/supabaseClient.js';
 import { requireSupabaseAdmin, slugify } from './adminDashboardService.js';
+
+const LEGACY_ALBUM_CATEGORY_SLUGS = [
+  'weddings',
+  'pre-weddings',
+  'engagements',
+  'bridal-portraits',
+  'groom-portraits',
+  'baby-and-family',
+];
 
 export async function listAdminCategories() {
   const guard = requireSupabaseAdmin('load categories');
   if (!guard.ok) return { data: [], error: null, configured: false };
 
-  const [catRes, albumsRes, filmsRes] = await Promise.all([
+  const [catRes, albumsRes, filmsRes, directImgRes] = await Promise.all([
     supabase
       .from('categories')
       .select('*')
@@ -13,6 +24,7 @@ export async function listAdminCategories() {
       .order('display_order', { ascending: true }),
     supabase.from('albums').select('category'),
     supabase.from('wedding_films').select('category'),
+    supabase.from('album_images').select('album_id, category').is('album_id', null),
   ]);
 
   if (catRes.error) {
@@ -24,12 +36,18 @@ export async function listAdminCategories() {
 
   const albumCounts = {};
   (albumsRes.data || []).forEach((r) => {
-    albumCounts[r.category] = (albumCounts[r.category] || 0) + 1;
+    if (r.category) albumCounts[r.category] = (albumCounts[r.category] || 0) + 1;
   });
+
+  if (!directImgRes.error && Array.isArray(directImgRes.data)) {
+    directImgRes.data.forEach((r) => {
+      if (r.category) albumCounts[r.category] = (albumCounts[r.category] || 0) + 1;
+    });
+  }
 
   const filmCounts = {};
   (filmsRes.data || []).forEach((r) => {
-    filmCounts[r.category] = (filmCounts[r.category] || 0) + 1;
+    if (r.category) filmCounts[r.category] = (filmCounts[r.category] || 0) + 1;
   });
 
   const enriched = (catRes.data || []).map((cat) => ({
@@ -41,6 +59,59 @@ export async function listAdminCategories() {
   }));
 
   return { data: enriched, error: null, configured: true };
+}
+
+/**
+ * Ensures the 11 photography categories exist & are active in `public.categories`,
+ * and deactivates unused legacy category entries cleanly.
+ */
+export async function syncDefaultPhotographyCategories() {
+  const guard = requireSupabaseAdmin('sync photography categories');
+  if (!guard.ok) return { ok: false, error: guard.error };
+
+  const { data: existingCats, error: fetchErr } = await supabase
+    .from('categories')
+    .select('id, name, slug, scope')
+    .eq('scope', 'album');
+
+  if (fetchErr) return { ok: false, error: fetchErr.message };
+
+  const { error: upsertErr } = await supabase
+    .from('categories')
+    .upsert(PHOTOGRAPHY_CATEGORY_DEFINITIONS, { onConflict: 'slug' });
+
+  if (upsertErr) return { ok: false, error: upsertErr.message };
+
+  // Deactivate unreferenced legacy 6 categories if still active
+  const legacyRows = (existingCats || []).filter((c) =>
+    LEGACY_ALBUM_CATEGORY_SLUGS.includes(c.slug)
+  );
+  if (legacyRows.length > 0) {
+    const [albRes, imgRes] = await Promise.all([
+      supabase.from('albums').select('category'),
+      supabase.from('album_images').select('category'),
+    ]);
+    const inUse = new Set([
+      ...(albRes.data || []).map((r) => r.category).filter(Boolean),
+      ...(!imgRes.error && imgRes.data
+        ? imgRes.data.map((r) => r.category).filter(Boolean)
+        : []),
+    ]);
+
+    const unusedIds = legacyRows
+      .filter((r) => !inUse.has(r.name))
+      .map((r) => r.id);
+
+    if (unusedIds.length > 0) {
+      await supabase
+        .from('categories')
+        .update({ is_active: false, display_order: 99 })
+        .in('id', unusedIds);
+    }
+  }
+
+  clearPublicQueryCache('albums:categories');
+  return { ok: true, error: null };
 }
 
 export async function createAdminCategory(payload) {
@@ -68,6 +139,7 @@ export async function createAdminCategory(payload) {
     .single();
 
   if (error) return { ok: false, error: error.message };
+  clearPublicQueryCache('albums:categories');
   return { ok: true, data, error: null };
 }
 
@@ -95,13 +167,19 @@ export async function updateAdminCategory(id, payload, previousName) {
 
   if (error) return { ok: false, error: error.message };
 
-  // Keep referenced albums/films aligned when a category name changes
+  // Keep referenced albums, gallery images, and films aligned when a category name changes
   if (previousName && previousName !== name) {
     if (data.scope === 'album') {
-      await supabase
-        .from('albums')
-        .update({ category: name })
-        .eq('category', previousName);
+      await Promise.all([
+        supabase
+          .from('albums')
+          .update({ category: name })
+          .eq('category', previousName),
+        supabase
+          .from('album_images')
+          .update({ category: name })
+          .eq('category', previousName),
+      ]);
     } else if (data.scope === 'film') {
       await supabase
         .from('wedding_films')
@@ -110,6 +188,8 @@ export async function updateAdminCategory(id, payload, previousName) {
     }
   }
 
+  clearPublicQueryCache('albums:');
+  clearPublicQueryCache('gallery:');
   return { ok: true, data, error: null };
 }
 
@@ -130,5 +210,6 @@ export async function deleteAdminCategory(category) {
     .eq('id', category.id);
 
   if (error) return { ok: false, error: error.message };
+  clearPublicQueryCache('albums:categories');
   return { ok: true, error: null };
 }

@@ -34,9 +34,11 @@ export default function EditorialFrame({
   const showImmediately = Boolean(eager || priority);
   const [loaded, setLoaded] = useState(showImmediately);
   const [useFallback, setUseFallback] = useState(false);
+  const [broken, setBroken] = useState(false);
 
   useEffect(() => {
     setUseFallback(false);
+    setBroken(false);
     if (showImmediately) {
       setLoaded(true);
       return;
@@ -96,10 +98,12 @@ export default function EditorialFrame({
             if (fallbackSrc && !useFallback) {
               setUseFallback(true);
             } else {
+              setBroken(true);
               setLoaded(true);
             }
           }}
           className={`editorial-frame__img ${showImmediately ? 'editorial-frame__img--eager ' : ''}${loaded ? 'is-loaded' : ''}`}
+          style={broken ? { opacity: 0 } : undefined}
         />
       </picture>
       {onSelect && (

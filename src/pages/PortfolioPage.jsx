@@ -1,12 +1,16 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { WEDDING_CATEGORIES } from '../data/placeholderMedia';
+import {
+  ALL_CATEGORIES_LABEL,
+  PHOTOGRAPHY_CATEGORIES,
+} from '../config/photographyCategories.js';
 import { useSiteContent } from '../context/SiteContentContext.jsx';
-import { getCachedQuery } from '../lib/queryCache';
+import { getCachedQuery } from '../lib/queryCache.js';
 import {
   fetchPublicAlbumCategories,
   fetchPublishedAlbums,
-} from '../services/albumService';
+} from '../services/albumService.js';
+import { fetchPublishedGalleryPhotos } from '../services/galleryService.js';
 import EditorialFrame from '../components/media/EditorialFrame';
 import DataStateNotice from '../components/ui/DataStateNotice';
 import LightboxModal from '../components/ui/LightboxModal';
@@ -22,15 +26,19 @@ const ASYMMETRIC_SLOTS = [
   'album-card--pair-right',
 ];
 
+const DEFAULT_CATEGORY_TABS = [ALL_CATEGORIES_LABEL, ...PHOTOGRAPHY_CATEGORIES];
+
 export default function PortfolioPage() {
   const { cms } = useSiteContent();
   const hero = cms?.portfolioHero || {};
-  const [categories, setCategories] = useState(WEDDING_CATEGORIES);
-  const [selectedCategory, setSelectedCategory] = useState('All Stories');
+
+  const [categories, setCategories] = useState(DEFAULT_CATEGORY_TABS);
+  const [selectedCategory, setSelectedCategory] = useState(ALL_CATEGORIES_LABEL);
+  const [photos, setPhotos] = useState([]);
   const [albums, setAlbums] = useState([]);
-  const [source, setSource] = useState('placeholder-preview');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+
   const [lightboxItems, setLightboxItems] = useState([]);
   const [lightboxIndex, setLightboxIndex] = useState(-1);
 
@@ -46,16 +54,23 @@ export default function PortfolioPage() {
     };
   }, []);
 
-  const loadAlbums = useCallback(() => {
+  const loadPortfolio = useCallback(() => {
     let mounted = true;
-    const warmAll = getCachedQuery('albums:published:all');
-    if (warmAll && !warmAll.error) {
-      const next =
-        selectedCategory === 'All Stories'
-          ? warmAll.data
-          : warmAll.data.filter((a) => a.category === selectedCategory);
-      setAlbums(next);
-      setSource(warmAll.source);
+    const warmPhotos = getCachedQuery('gallery:published:all');
+    const warmAlbums = getCachedQuery('albums:published:db');
+
+    if (warmPhotos && !warmPhotos.error && warmAlbums && !warmAlbums.error) {
+      const nextPhotos =
+        selectedCategory === ALL_CATEGORIES_LABEL
+          ? warmPhotos.data
+          : warmPhotos.data.filter((p) => p.category === selectedCategory);
+      const nextAlbums =
+        selectedCategory === ALL_CATEGORIES_LABEL
+          ? warmAlbums.data
+          : warmAlbums.data.filter((a) => a.category === selectedCategory);
+
+      setPhotos(nextPhotos);
+      setAlbums(nextAlbums);
       setError(null);
       setLoading(false);
       setLightboxIndex(-1);
@@ -66,18 +81,25 @@ export default function PortfolioPage() {
     setError(null);
     setLightboxIndex(-1);
 
-    fetchPublishedAlbums({ category: selectedCategory })
-      .then((res) => {
+    Promise.all([
+      fetchPublishedGalleryPhotos({ category: selectedCategory }),
+      fetchPublishedAlbums({
+        category: selectedCategory,
+        includeShowcase: false,
+      }),
+    ])
+      .then(([photosRes, albumsRes]) => {
         if (!mounted) return;
-        setAlbums(res.data || []);
-        setSource(res.source);
-        setError(res.error || null);
+        setPhotos(photosRes.data || []);
+        setAlbums(albumsRes.data || []);
+        setError(photosRes.error || albumsRes.error || null);
         setLoading(false);
       })
       .catch((err) => {
         if (!mounted) return;
+        setPhotos([]);
         setAlbums([]);
-        setError(err?.message || 'Unable to load wedding albums.');
+        setError(err?.message || 'Unable to load photography gallery.');
         setLoading(false);
       });
 
@@ -87,8 +109,14 @@ export default function PortfolioPage() {
   }, [selectedCategory]);
 
   useEffect(() => {
-    return loadAlbums();
-  }, [loadAlbums]);
+    return loadPortfolio();
+  }, [loadPortfolio]);
+
+  const openPhotoLightbox = (idx) => {
+    if (!photos.length) return;
+    setLightboxItems(photos);
+    setLightboxIndex(idx);
+  };
 
   const openAlbumCoverLightbox = (album) => {
     if (!album.photos || album.photos.length === 0) return;
@@ -96,18 +124,22 @@ export default function PortfolioPage() {
     setLightboxIndex(0);
   };
 
+  const isEmpty = !loading && !error && photos.length === 0 && albums.length === 0;
+
   return (
     <>
       <PageMeta
         pageKey="portfolio"
-        title="Weddings & Bridal Photography Portfolio"
-        description="Explore wedding photography, pre-wedding photography, engagement, bridal photography, groom portraits, and family galleries by Chitrakala Production in Charkhi Dadri, Haryana."
+        title="Photography Gallery & Portfolio"
+        description="Explore wedding photography, pre-wedding, ring ceremony, fashion shoot, event, portrait, product, maternity, baby, birthday, and food photography by Chitrakala Production."
       />
 
       <section className="page-hero surface-obsidian">
         <div className="container">
           <div className="page-hero__inner">
-            <span className="eyebrow">{hero.eyebrow || 'Chapter II · Weddings'}</span>
+            <span className="eyebrow">
+              {hero.eyebrow || 'Chapter II · Photography'}
+            </span>
             <h1 className="heading-hero">
               {hero.title || 'Editorial'}{' '}
               {hero.italicWord && (
@@ -124,7 +156,7 @@ export default function PortfolioPage() {
           <div
             className="filter-bar"
             role="tablist"
-            aria-label="Filter wedding stories by category"
+            aria-label="Filter photography gallery by category"
           >
             {categories.map((category) => {
               const active = category === selectedCategory;
@@ -144,16 +176,14 @@ export default function PortfolioPage() {
           </div>
 
           {loading ? (
-            <div className="albums-editorial-grid" aria-busy="true">
-              {[0, 1, 2, 3].map((slot) => (
+            <div className="portfolio-masonry" aria-busy="true">
+              {[0, 1, 2, 3, 4, 5].map((slot) => (
                 <div
                   key={slot}
-                  className={`editorial-skeleton ${
-                    ASYMMETRIC_SLOTS[slot % ASYMMETRIC_SLOTS.length]
-                  } ${
+                  className={`portfolio-masonry__item editorial-skeleton ${
                     slot % 2 === 0
-                      ? 'editorial-frame--ratio-3-2'
-                      : 'editorial-frame--ratio-4-5'
+                      ? 'editorial-frame--ratio-4-5'
+                      : 'editorial-frame--ratio-3-2'
                   }`}
                 />
               ))}
@@ -161,121 +191,153 @@ export default function PortfolioPage() {
           ) : error ? (
             <DataStateNotice
               eyebrow="Gallery Error"
-              title="Could not load published wedding albums"
+              title="Could not load photography gallery"
               message={error}
-              onRetry={loadAlbums}
+              onRetry={loadPortfolio}
             />
-          ) : albums.length === 0 ? (
+          ) : isEmpty ? (
             <DataStateNotice
-              eyebrow="Published Archive"
-              title={`No published albums in "${selectedCategory}" yet`}
-              message="Published wedding albums added from the Studio Admin Portal appear here automatically."
+              eyebrow={
+                selectedCategory === ALL_CATEGORIES_LABEL
+                  ? 'Studio Archive'
+                  : selectedCategory
+              }
+              title={
+                selectedCategory === ALL_CATEGORIES_LABEL
+                  ? 'No photographs published yet'
+                  : `No photographs published in "${selectedCategory}" yet`
+              }
+              message="Photographs uploaded for this category from the Studio Admin Panel will appear here automatically."
             />
           ) : (
-            <div key={selectedCategory} className="albums-editorial-grid">
-              {albums.map((album, idx) => {
-                const slotClass =
-                  albums.length === 1
-                    ? 'album-card--lead'
-                    : ASYMMETRIC_SLOTS[idx % ASYMMETRIC_SLOTS.length];
+            <div key={selectedCategory} style={{ display: 'grid', gap: '4rem' }}>
+              {photos.length > 0 && (
+                <div className="portfolio-masonry">
+                  {photos.map((photo, idx) => (
+                    <Reveal
+                      key={photo.id}
+                      delay={Math.min((idx % 6) * 55, 220)}
+                      variant={idx % 2 === 0 ? 'clip' : 'soft'}
+                      className="portfolio-masonry__item"
+                    >
+                      <EditorialFrame
+                        src={photo.thumbnailSrc}
+                        alt={photo.alt}
+                        title={photo.title}
+                        meta={photo.category}
+                        subcaption={photo.caption}
+                        aspectRatio={photo.aspectRatio}
+                        eager={idx < 3}
+                        priority={idx === 0}
+                        sizes="(max-width: 679px) 94vw, (max-width: 1079px) 46vw, 31vw"
+                        onSelect={() => openPhotoLightbox(idx)}
+                      />
+                    </Reveal>
+                  ))}
+                </div>
+              )}
 
-                return (
-                  <Reveal
-                    key={album.id}
-                    delay={Math.min(idx * 65, 260)}
-                    variant={idx % 2 === 0 ? 'clip' : 'soft'}
-                    className={slotClass}
-                  >
-                    <article className="album-card">
-                      <Link
-                        to={`/portfolio/${album.slug}`}
-                        className="album-card__link"
-                        data-cursor="Story"
-                      >
-                        <EditorialFrame
-                          src={album.coverImage.thumbnailSrc}
-                          fallbackSrc={album.coverImage.fallbackSrc}
-                          alt={album.coverImage.alt}
-                          aspectRatio={album.coverImage.aspectRatio}
-                          eager={idx < 2}
-                          priority={idx === 0}
-                          sizes={
-                            slotClass === 'album-card--lead'
-                              ? '(max-width: 820px) 94vw, 62vw'
-                              : '(max-width: 820px) 94vw, 44vw'
-                          }
-                          isPlaceholder={album.isPlaceholder}
-                        />
-                        <div className="album-card__meta-row">
-                          <span className="eyebrow">{album.category}</span>
-                          <span className="album-card__count">
-                            {String(album.photos.length).padStart(2, '0')} Plates
-                          </span>
-                        </div>
-                        <h2 className="album-card__title">{album.title}</h2>
-                        {album.description && (
-                          <p className="album-card__desc">{album.description}</p>
-                        )}
-                      </Link>
+              {albums.length > 0 && (
+                <div
+                  className={
+                    photos.length > 0 ? 'portfolio-albums-subsection' : undefined
+                  }
+                >
+                  {photos.length > 0 && (
+                    <div style={{ marginBottom: '2.25rem' }}>
+                      <span className="eyebrow">Curated Monographs</span>
+                      <h2 className="heading-lg" style={{ marginTop: '0.45rem' }}>
+                        Story <span className="italic-accent">Albums</span>
+                      </h2>
+                    </div>
+                  )}
 
-                      <div
-                        style={{
-                          display: 'flex',
-                          flexWrap: 'wrap',
-                          alignItems: 'center',
-                          gap: '1.5rem',
-                          marginTop: '0.25rem',
-                        }}
-                      >
-                        <Link
-                          to={`/portfolio/${album.slug}`}
-                          className="link-editorial"
+                  <div className="albums-editorial-grid">
+                    {albums.map((album, idx) => {
+                      const slotClass =
+                        albums.length === 1
+                          ? 'album-card--lead'
+                          : ASYMMETRIC_SLOTS[idx % ASYMMETRIC_SLOTS.length];
+
+                      return (
+                        <Reveal
+                          key={album.id}
+                          delay={Math.min(idx * 65, 260)}
+                          variant={idx % 2 === 0 ? 'clip' : 'soft'}
+                          className={slotClass}
                         >
-                          Open Story →
-                        </Link>
-                        {album.photos.length > 0 && (
-                          <button
-                            type="button"
-                            onClick={() => openAlbumCoverLightbox(album)}
-                            className="link-editorial"
-                            style={{
-                              background: 'none',
-                              borderTop: 0,
-                              borderLeft: 0,
-                              borderRight: 0,
-                              paddingInline: 0,
-                              cursor: 'pointer',
-                              color: 'var(--text-muted)',
-                            }}
-                          >
-                            Inspect Plates
-                          </button>
-                        )}
-                      </div>
-                    </article>
-                  </Reveal>
-                );
-              })}
-            </div>
-          )}
+                          <article className="album-card">
+                            <Link
+                              to={`/portfolio/${album.slug}`}
+                              className="album-card__link"
+                              data-cursor="Story"
+                            >
+                              <EditorialFrame
+                                src={album.coverImage.thumbnailSrc}
+                                alt={album.coverImage.alt}
+                                aspectRatio={album.coverImage.aspectRatio}
+                                eager={idx < 2 && photos.length === 0}
+                                sizes={
+                                  slotClass === 'album-card--lead'
+                                    ? '(max-width: 820px) 94vw, 62vw'
+                                    : '(max-width: 820px) 94vw, 44vw'
+                                }
+                              />
+                              <div className="album-card__meta-row">
+                                <span className="eyebrow">{album.category}</span>
+                                <span className="album-card__count">
+                                  {String(album.photos.length).padStart(2, '0')} Plates
+                                </span>
+                              </div>
+                              <h2 className="album-card__title">{album.title}</h2>
+                              {album.description && (
+                                <p className="album-card__desc">
+                                  {album.description}
+                                </p>
+                              )}
+                            </Link>
 
-          {source === 'placeholder-preview' && albums.some((a) => a.isPlaceholder) && (
-            <div className="archive-notice">
-              <span className="eyebrow">Temporary Placeholder Albums</span>
-              <h2 className="archive-notice__title">
-                Structured for Supabase Dynamic Galleries
-              </h2>
-              <p className="body-copy">
-                These albums display temporary Indian wedding placeholder imagery
-                while Supabase environment credentials are awaiting setup. Once
-                connected, published albums stream directly from PostgreSQL and
-                Supabase Storage.
-              </p>
-              <div style={{ marginTop: '0.5rem' }}>
-                <Link to="/contact" className="link-editorial">
-                  Request a Private Studio Viewing →
-                </Link>
-              </div>
+                            <div
+                              style={{
+                                display: 'flex',
+                                flexWrap: 'wrap',
+                                alignItems: 'center',
+                                gap: '1.5rem',
+                                marginTop: '0.25rem',
+                              }}
+                            >
+                              <Link
+                                to={`/portfolio/${album.slug}`}
+                                className="link-editorial"
+                              >
+                                Open Story →
+                              </Link>
+                              {album.photos.length > 0 && (
+                                <button
+                                  type="button"
+                                  onClick={() => openAlbumCoverLightbox(album)}
+                                  className="link-editorial"
+                                  style={{
+                                    background: 'none',
+                                    borderTop: 0,
+                                    borderLeft: 0,
+                                    borderRight: 0,
+                                    paddingInline: 0,
+                                    cursor: 'pointer',
+                                    color: 'var(--text-muted)',
+                                  }}
+                                >
+                                  Inspect Plates
+                                </button>
+                              )}
+                            </div>
+                          </article>
+                        </Reveal>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </div>
