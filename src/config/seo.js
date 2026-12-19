@@ -111,6 +111,30 @@ export function buildResponsiveImageSources(
   };
 }
 
+function resolveAbsoluteSiteUrl(baseUrl, pathOrUrl) {
+  if (!pathOrUrl || typeof pathOrUrl !== 'string') return '';
+  if (/^https?:\/\//i.test(pathOrUrl)) return pathOrUrl;
+  const origin = (() => {
+    try {
+      return new URL(baseUrl).origin;
+    } catch {
+      return baseUrl;
+    }
+  })();
+  const basePath = (() => {
+    try {
+      return new URL(baseUrl).pathname.replace(/\/+$/, '');
+    } catch {
+      return '';
+    }
+  })();
+  let clean = pathOrUrl.startsWith('/') ? pathOrUrl : `/${pathOrUrl}`;
+  if (basePath && clean.startsWith(`${basePath}/`)) {
+    return `${origin}${clean}`;
+  }
+  return `${baseUrl}${clean === '/' ? '/' : clean}`;
+}
+
 /**
  * Builds verified JSON-LD structured data without inventing ratings,
  * reviews, business hours, awards, or founding dates.
@@ -119,18 +143,33 @@ export function buildStructuredData({
   pathname = '/',
   breadcrumbs = [],
   article = null,
+  service = null,
 }) {
   const baseUrl = STUDIO_INFO.siteUrl.replace(/\/$/, '');
+  const normalizedPath =
+    pathname === '/' ? '/' : pathname.replace(/\/+$/, '');
   const currentUrl = article?.canonicalUrl
     ? article.canonicalUrl
-    : `${baseUrl}${pathname === '/' ? '' : pathname}`;
+    : `${baseUrl}${normalizedPath}`;
+  const logoAbsoluteUrl = resolveAbsoluteSiteUrl(
+    baseUrl,
+    STUDIO_INFO.brandLogoUrl || '/favicon.svg'
+  );
+  const socialAbsoluteUrl = resolveAbsoluteSiteUrl(
+    baseUrl,
+    STUDIO_INFO.socialPreviewImage
+  );
 
   const graph = [
     {
       '@type': 'Organization',
       '@id': `${baseUrl}/#organization`,
       name: STUDIO_INFO.displayName,
-      url: baseUrl,
+      url: `${baseUrl}/`,
+      logo: {
+        '@type': 'ImageObject',
+        url: logoAbsoluteUrl,
+      },
       telephone: STUDIO_INFO.contact.phoneE164,
       sameAs: [STUDIO_INFO.contact.referenceWebsite, STUDIO_INFO.contact.instagram],
       address: {
@@ -147,11 +186,26 @@ export function buildStructuredData({
       '@id': `${baseUrl}/#localbusiness`,
       name: STUDIO_INFO.displayName,
       description:
-        'Wedding photography studio and cinematic wedding film production house based in Charkhi Dadri, serving Bhiwani, Rohtak, Hisar, Jhajjar, Haryana, and Delhi NCR.',
-      url: baseUrl,
+        'Photography studio and cinematic film production house based in Charkhi Dadri, Haryana, serving Bhiwani, Rohtak, Jhajjar, Hisar, Gurugram, and across Haryana & Delhi NCR.',
+      url: `${baseUrl}/`,
+      logo: logoAbsoluteUrl,
       telephone: STUDIO_INFO.contact.phoneE164,
-      image: STUDIO_INFO.socialPreviewImage,
+      image: socialAbsoluteUrl,
       sameAs: [STUDIO_INFO.contact.referenceWebsite, STUDIO_INFO.contact.instagram],
+      knowsAbout: [
+        'Wedding Photography',
+        'Pre-Wedding Photography',
+        'Ring Ceremony Photography',
+        'Fashion Photography',
+        'Event Photography',
+        'Portrait Photography',
+        'Product Photography',
+        'Maternity Photography',
+        'Baby Photography',
+        'Birthday Photography',
+        'Food Photography',
+        'Cinematic Wedding Films',
+      ],
       address: {
         '@type': 'PostalAddress',
         streetAddress: STUDIO_INFO.location.street,
@@ -161,18 +215,18 @@ export function buildStructuredData({
         addressCountry: STUDIO_INFO.location.country,
       },
       areaServed: STUDIO_INFO.serviceAreas.map((area) => ({
-        '@type': 'Place',
+        '@type': area === 'Haryana' ? 'AdministrativeArea' : 'City',
         name: area,
       })),
       hasOfferCatalog: {
         '@type': 'OfferCatalog',
-        name: 'Wedding Photography & Videography Services',
-        itemListElement: STUDIO_INFO.services.map((service) => ({
+        name: 'Photography & Wedding Film Services',
+        itemListElement: STUDIO_INFO.services.map((svc) => ({
           '@type': 'Offer',
           itemOffered: {
             '@type': 'Service',
-            name: service.title,
-            description: service.summary,
+            name: svc.title,
+            description: svc.summary,
           },
         })),
       },
@@ -180,7 +234,7 @@ export function buildStructuredData({
     {
       '@type': 'WebSite',
       '@id': `${baseUrl}/#website`,
-      url: baseUrl,
+      url: `${baseUrl}/`,
       name: STUDIO_INFO.displayName,
       publisher: { '@id': `${baseUrl}/#organization` },
     },
@@ -193,6 +247,25 @@ export function buildStructuredData({
     },
   ];
 
+  if (service) {
+    graph.push({
+      '@type': 'Service',
+      '@id': `${currentUrl}#service`,
+      name: service.name,
+      serviceType: service.serviceType || service.name,
+      description: service.description,
+      provider: { '@id': `${baseUrl}/#localbusiness` },
+      areaServed: (service.areasServed || STUDIO_INFO.serviceAreas).map((area) => ({
+        '@type': area === 'Haryana' ? 'AdministrativeArea' : 'Place',
+        name: area,
+      })),
+      url: currentUrl,
+      image: service.image
+        ? resolveAbsoluteSiteUrl(baseUrl, service.image)
+        : socialAbsoluteUrl,
+    });
+  }
+
   if (article) {
     graph.push({
       '@type': 'BlogPosting',
@@ -203,7 +276,10 @@ export function buildStructuredData({
       },
       headline: article.headline,
       description: article.description,
-      image: article.images && article.images.length > 0 ? article.images : [STUDIO_INFO.socialPreviewImage],
+      image:
+        article.images && article.images.length > 0
+          ? article.images.map((u) => resolveAbsoluteSiteUrl(baseUrl, u))
+          : [socialAbsoluteUrl],
       datePublished: article.datePublished || undefined,
       dateModified: article.dateModified || article.datePublished || undefined,
       author: {
@@ -223,7 +299,7 @@ export function buildStructuredData({
         '@type': 'ListItem',
         position: idx + 1,
         name: crumb.name,
-        item: `${baseUrl}${crumb.path === '/' ? '' : crumb.path}`,
+        item: `${baseUrl}${crumb.path === '/' ? '/' : crumb.path.replace(/\/+$/, '')}`,
       })),
     });
   }

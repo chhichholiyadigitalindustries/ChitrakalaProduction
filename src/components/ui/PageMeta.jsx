@@ -5,14 +5,41 @@ import { STUDIO_INFO } from '../../config/studio';
 import { useSiteContent } from '../../context/SiteContentContext.jsx';
 
 function upsertMeta(attrName, attrValue, content) {
-  if (!content) return;
   let tag = document.querySelector(`meta[${attrName}="${attrValue}"]`);
+  if (!content) {
+    if (tag) tag.remove();
+    return;
+  }
   if (!tag) {
     tag = document.createElement('meta');
     tag.setAttribute(attrName, attrValue);
     document.head.appendChild(tag);
   }
   tag.setAttribute('content', content);
+}
+
+function toAbsoluteUrl(baseUrl, urlOrPath) {
+  if (!urlOrPath || typeof urlOrPath !== 'string') return '';
+  if (/^https?:\/\//i.test(urlOrPath)) return urlOrPath;
+  const basePath = (() => {
+    try {
+      return new URL(baseUrl).pathname.replace(/\/+$/, '');
+    } catch {
+      return '';
+    }
+  })();
+  const origin = (() => {
+    try {
+      return new URL(baseUrl).origin;
+    } catch {
+      return baseUrl;
+    }
+  })();
+  const clean = urlOrPath.startsWith('/') ? urlOrPath : `/${urlOrPath}`;
+  if (basePath && clean.startsWith(`${basePath}/`)) {
+    return `${origin}${clean}`;
+  }
+  return `${baseUrl}${clean}`;
 }
 
 function upsertLink(rel, href) {
@@ -37,6 +64,7 @@ export default function PageMeta({
   canonicalUrl: explicitCanonical,
   keywords,
   article = null,
+  service = null,
 }) {
   const { pathname } = useLocation();
   const { cms } = useSiteContent();
@@ -57,12 +85,14 @@ export default function PageMeta({
     document.title = fullTitle;
 
     const baseUrl = STUDIO_INFO.siteUrl.replace(/\/$/, '');
+    const normalizedPath =
+      pathname === '/' ? '/' : pathname.replace(/\/+$/, '');
     const canonicalUrl =
-      explicitCanonical?.trim() ||
-      `${baseUrl}${pathname === '/' ? '/' : pathname}`;
+      explicitCanonical?.trim() || `${baseUrl}${normalizedPath}`;
+    const absoluteOgImage = toAbsoluteUrl(baseUrl, effectiveOgImage);
 
     upsertMeta('name', 'description', effectiveDesc);
-    if (keywords) upsertMeta('name', 'keywords', keywords);
+    upsertMeta('name', 'keywords', keywords || null);
     upsertMeta('name', 'robots', robots);
     upsertLink('canonical', canonicalUrl);
 
@@ -73,37 +103,44 @@ export default function PageMeta({
     upsertMeta('property', 'og:title', fullTitle);
     upsertMeta('property', 'og:description', effectiveDesc);
     upsertMeta('property', 'og:url', canonicalUrl);
-    upsertMeta('property', 'og:image', effectiveOgImage);
-    if (ogType === 'article' && article?.datePublished) {
-      upsertMeta('property', 'article:published_time', article.datePublished);
-    }
-    if (ogType === 'article' && article?.dateModified) {
-      upsertMeta('property', 'article:modified_time', article.dateModified);
-    }
-    if (ogType === 'article' && article?.category) {
-      upsertMeta('property', 'article:section', article.category);
-    }
+    upsertMeta('property', 'og:image', absoluteOgImage);
+    upsertMeta(
+      'property',
+      'article:published_time',
+      ogType === 'article' ? article?.datePublished : null
+    );
+    upsertMeta(
+      'property',
+      'article:modified_time',
+      ogType === 'article' ? article?.dateModified : null
+    );
+    upsertMeta(
+      'property',
+      'article:section',
+      ogType === 'article' ? article?.category : null
+    );
 
     // Twitter
     upsertMeta('name', 'twitter:card', 'summary_large_image');
     upsertMeta('name', 'twitter:title', fullTitle);
     upsertMeta('name', 'twitter:description', effectiveDesc);
-    upsertMeta('name', 'twitter:image', effectiveOgImage);
+    upsertMeta('name', 'twitter:image', absoluteOgImage);
 
     // JSON-LD Structured Data
     const defaultCrumbs =
       breadcrumbs ||
-      (pathname === '/'
+      (normalizedPath === '/'
         ? [{ name: 'Home', path: '/' }]
         : [
             { name: 'Home', path: '/' },
-            { name: effectiveTitle || 'Page', path: pathname },
+            { name: effectiveTitle || 'Page', path: normalizedPath },
           ]);
 
     const schema = buildStructuredData({
-      pathname,
+      pathname: normalizedPath,
       breadcrumbs: defaultCrumbs,
       article: article ? { ...article, canonicalUrl } : null,
+      service,
     });
 
     let script = document.getElementById('chitrakala-jsonld');
@@ -127,6 +164,7 @@ export default function PageMeta({
     explicitCanonical,
     keywords,
     article,
+    service,
   ]);
 
   return null;

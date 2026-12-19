@@ -1,8 +1,10 @@
 import { useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   normalizeTelHref,
   normalizeWhatsappHref,
 } from '../config/cmsDefaults.js';
+import { LOCATION_PAGES_SEO } from '../config/seoContent.js';
 import { STUDIO_INFO } from '../config/studio';
 import { useSiteContent } from '../context/SiteContentContext.jsx';
 import { submitEnquiry } from '../services/enquiryService';
@@ -190,6 +192,21 @@ export default function ContactPage() {
                   <p className="body-copy" style={{ fontSize: '0.9rem' }}>
                     {contact.serviceAreas || STUDIO_INFO.serviceAreas.join(' · ')}
                   </p>
+                  <div className="seo-inline-links" style={{ marginTop: '0.45rem' }}>
+                    <Link to="/areas-we-serve" className="link-editorial">
+                      Haryana Travel &amp; City Coverage →
+                    </Link>
+                    {LOCATION_PAGES_SEO.map((loc) => (
+                      <Link
+                        key={loc.slug}
+                        to={`/${loc.slug}`}
+                        className="link-editorial"
+                        style={{ color: 'var(--text-muted)' }}
+                      >
+                        {loc.cityName}
+                      </Link>
+                    ))}
+                  </div>
                 </div>
 
                 {(contact.instagram ||

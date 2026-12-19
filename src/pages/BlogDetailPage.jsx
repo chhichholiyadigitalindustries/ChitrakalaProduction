@@ -412,6 +412,12 @@ export default function BlogDetailPage() {
                 <Link to="/portfolio" className="btn btn--primary">
                   Explore Photography Gallery
                 </Link>
+                <Link to="/services" className="btn">
+                  Photography Services
+                </Link>
+                <Link to="/areas-we-serve" className="btn">
+                  Haryana Service Areas
+                </Link>
                 <Link to="/contact" className="btn">
                   Enquire With Studio
                 </Link>

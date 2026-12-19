@@ -5,6 +5,7 @@ import {
   normalizeWhatsappHref,
 } from '../../config/cmsDefaults.js';
 import { ROUTES } from '../../config/routes';
+import { SERVICES_SEO } from '../../config/seoContent.js';
 import { STUDIO_INFO } from '../../config/studio';
 import { useSiteContent } from '../../context/SiteContentContext.jsx';
 import { prefetchRoute } from '../../lib/lazyRoute.js';
@@ -81,6 +82,26 @@ export default function Footer() {
                   </Link>
                 </li>
               ))}
+              <li>
+                <Link
+                  to="/services"
+                  className="footer-link"
+                  onMouseEnter={() => prefetchRoute('/services')}
+                  onFocus={() => prefetchRoute('/services')}
+                >
+                  All Services
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/areas-we-serve"
+                  className="footer-link"
+                  onMouseEnter={() => prefetchRoute('/areas-we-serve')}
+                  onFocus={() => prefetchRoute('/areas-we-serve')}
+                >
+                  Haryana Areas
+                </Link>
+              </li>
             </ul>
           </div>
 
@@ -88,18 +109,21 @@ export default function Footer() {
             <div>
               <h3 className="footer-col__label">Offerings</h3>
               <ul className="footer-list">
-                {STUDIO_INFO.services.slice(0, 6).map((service) => (
-                  <li key={service.id}>
+                {SERVICES_SEO.slice(0, 6).map((service) => (
+                  <li key={service.slug}>
                     <Link
-                      to="/portfolio"
+                      to={`/services/${service.slug}`}
                       className="footer-link"
-                      onMouseEnter={() => prefetchRoute('/portfolio')}
-                      onFocus={() => prefetchRoute('/portfolio')}
                     >
                       {service.title}
                     </Link>
                   </li>
                 ))}
+                <li>
+                  <Link to="/photography-in-charkhi-dadri" className="footer-link">
+                    Charkhi Dadri Studio
+                  </Link>
+                </li>
               </ul>
             </div>
           )}

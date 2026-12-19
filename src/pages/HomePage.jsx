@@ -595,26 +595,50 @@ export default function HomePage() {
                       className="disciplines-compact"
                       style={{ width: '100%' }}
                     >
-                      {services.map((service) => (
-                        <div
-                          key={service.id}
-                          className="disciplines-compact__item"
-                        >
-                          <span className="disciplines-compact__title">
-                            {service.title}
-                          </span>
-                          <span className="disciplines-compact__tag">
-                            {service.discipline}
-                          </span>
-                        </div>
-                      ))}
+                      {services.map((service) => {
+                        const titleLower = (service.title || '').toLowerCase();
+                        const serviceTarget = titleLower.includes('pre-wedding')
+                          ? '/services/pre-wedding-photography'
+                          : titleLower.includes('ring') || titleLower.includes('engagement')
+                            ? '/services/ring-ceremony-photography'
+                            : titleLower.includes('baby')
+                              ? '/services/baby-shoot'
+                              : titleLower.includes('portrait')
+                                ? '/services/portrait-photography'
+                                : titleLower.includes('film')
+                                  ? '/films'
+                                  : '/services/wedding-photography';
+
+                        return (
+                          <Link
+                            key={service.id}
+                            to={serviceTarget}
+                            className="disciplines-compact__item"
+                          >
+                            <span className="disciplines-compact__title">
+                              {service.title}
+                            </span>
+                            <span className="disciplines-compact__tag">
+                              {service.discipline}
+                            </span>
+                          </Link>
+                        );
+                      })}
                     </div>
 
-                    {renderCtaLink(
-                      c.ctaLink || '/about',
-                      c.ctaLabel || 'Read About The Studio',
-                      'btn btn--dark'
-                    )}
+                    <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '1.25rem' }}>
+                      {renderCtaLink(
+                        c.ctaLink || '/about',
+                        c.ctaLabel || 'Read About The Studio',
+                        'btn btn--dark'
+                      )}
+                      <Link to="/services" className="link-editorial">
+                        All 11 Services →
+                      </Link>
+                      <Link to="/areas-we-serve" className="link-editorial">
+                        Haryana Areas →
+                      </Link>
+                    </div>
                   </div>
                 </Reveal>
 

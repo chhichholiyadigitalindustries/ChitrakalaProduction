@@ -303,6 +303,12 @@ export default function AboutPage() {
                   <Link to="/director" className="btn">
                     Meet the Photographer · Sanjay →
                   </Link>
+                  <Link to="/services" className="btn">
+                    All 11 Services →
+                  </Link>
+                  <Link to="/areas-we-serve" className="btn">
+                    Areas We Serve in Haryana →
+                  </Link>
                   {contact.referenceWebsite && (
                     <a
                       href={contact.referenceWebsite}

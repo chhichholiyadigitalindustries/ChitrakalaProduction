@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   ALL_CATEGORIES_LABEL,
   PHOTOGRAPHY_CATEGORIES,
 } from '../config/photographyCategories.js';
+import { SERVICE_BY_PORTFOLIO_CATEGORY } from '../config/seoContent.js';
 import { useSiteContent } from '../context/SiteContentContext.jsx';
 import { getCachedQuery } from '../lib/queryCache.js';
 import {
@@ -30,10 +31,17 @@ const DEFAULT_CATEGORY_TABS = [ALL_CATEGORIES_LABEL, ...PHOTOGRAPHY_CATEGORIES];
 
 export default function PortfolioPage() {
   const { cms } = useSiteContent();
+  const [searchParams, setSearchParams] = useSearchParams();
   const hero = cms?.portfolioHero || {};
 
+  const initialCatParam = searchParams.get('category');
+  const initialSelected =
+    initialCatParam && DEFAULT_CATEGORY_TABS.includes(initialCatParam)
+      ? initialCatParam
+      : ALL_CATEGORIES_LABEL;
+
   const [categories, setCategories] = useState(DEFAULT_CATEGORY_TABS);
-  const [selectedCategory, setSelectedCategory] = useState(ALL_CATEGORIES_LABEL);
+  const [selectedCategory, setSelectedCategory] = useState(initialSelected);
   const [photos, setPhotos] = useState([]);
   const [albums, setAlbums] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -41,6 +49,24 @@ export default function PortfolioPage() {
 
   const [lightboxItems, setLightboxItems] = useState([]);
   const [lightboxIndex, setLightboxIndex] = useState(-1);
+
+  useEffect(() => {
+    const paramCat = searchParams.get('category');
+    if (paramCat && categories.includes(paramCat) && paramCat !== selectedCategory) {
+      setSelectedCategory(paramCat);
+    } else if (!paramCat && selectedCategory !== ALL_CATEGORIES_LABEL) {
+      // keep manual state unless URL explicitly selects a category
+    }
+  }, [searchParams, categories, selectedCategory]);
+
+  const handleSelectCategory = (cat) => {
+    setSelectedCategory(cat);
+    if (cat === ALL_CATEGORIES_LABEL) {
+      setSearchParams({}, { replace: true });
+    } else {
+      setSearchParams({ category: cat }, { replace: true });
+    }
+  };
 
   useEffect(() => {
     let active = true;
@@ -166,7 +192,7 @@ export default function PortfolioPage() {
                   type="button"
                   role="tab"
                   aria-selected={active}
-                  onClick={() => setSelectedCategory(category)}
+                  onClick={() => handleSelectCategory(category)}
                   className={`filter-tab ${active ? 'filter-tab--active' : ''}`}
                 >
                   {category}
@@ -174,6 +200,22 @@ export default function PortfolioPage() {
               );
             })}
           </div>
+
+          {selectedCategory !== ALL_CATEGORIES_LABEL &&
+            SERVICE_BY_PORTFOLIO_CATEGORY[selectedCategory] && (
+              <div className="seo-portfolio-hint">
+                <span>
+                  Reading about planning &amp; packages for{' '}
+                  <strong>{selectedCategory}</strong>?
+                </span>
+                <Link
+                  to={`/services/${SERVICE_BY_PORTFOLIO_CATEGORY[selectedCategory].slug}`}
+                  className="link-editorial"
+                >
+                  Open {selectedCategory} Service Guide →
+                </Link>
+              </div>
+            )}
 
           {loading ? (
             <div className="portfolio-masonry" aria-busy="true">

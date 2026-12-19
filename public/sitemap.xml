@@ -2,58 +2,157 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://chhichholiyadigitalindustries.github.io/ChitrakalaProduction/</loc>
+    <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://chhichholiyadigitalindustries.github.io/ChitrakalaProduction/about</loc>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://chhichholiyadigitalindustries.github.io/ChitrakalaProduction/director</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://chhichholiyadigitalindustries.github.io/ChitrakalaProduction/services</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://chhichholiyadigitalindustries.github.io/ChitrakalaProduction/services/wedding-photography</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://chhichholiyadigitalindustries.github.io/ChitrakalaProduction/services/pre-wedding-photography</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://chhichholiyadigitalindustries.github.io/ChitrakalaProduction/services/ring-ceremony-photography</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://chhichholiyadigitalindustries.github.io/ChitrakalaProduction/services/fashion-shoot</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://chhichholiyadigitalindustries.github.io/ChitrakalaProduction/services/event-photography</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://chhichholiyadigitalindustries.github.io/ChitrakalaProduction/services/portrait-photography</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://chhichholiyadigitalindustries.github.io/ChitrakalaProduction/services/product-photography</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://chhichholiyadigitalindustries.github.io/ChitrakalaProduction/services/maternity-shoot</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://chhichholiyadigitalindustries.github.io/ChitrakalaProduction/services/baby-shoot</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://chhichholiyadigitalindustries.github.io/ChitrakalaProduction/services/birthday-shoot</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://chhichholiyadigitalindustries.github.io/ChitrakalaProduction/services/food-photography</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://chhichholiyadigitalindustries.github.io/ChitrakalaProduction/areas-we-serve</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://chhichholiyadigitalindustries.github.io/ChitrakalaProduction/photography-in-charkhi-dadri</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://chhichholiyadigitalindustries.github.io/ChitrakalaProduction/photography-in-bhiwani</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://chhichholiyadigitalindustries.github.io/ChitrakalaProduction/photography-in-rohtak</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://chhichholiyadigitalindustries.github.io/ChitrakalaProduction/photography-in-jhajjar</loc>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://chhichholiyadigitalindustries.github.io/ChitrakalaProduction/portfolio</loc>
+    <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://chhichholiyadigitalindustries.github.io/ChitrakalaProduction/portfolio/sacred-fire-and-vows</loc>
+    <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://chhichholiyadigitalindustries.github.io/ChitrakalaProduction/portfolio/bridal-quarters-monograph</loc>
+    <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://chhichholiyadigitalindustries.github.io/ChitrakalaProduction/portfolio/polki-silk-and-shadow</loc>
+    <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://chhichholiyadigitalindustries.github.io/ChitrakalaProduction/portfolio/sandstone-and-studio-noir</loc>
+    <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://chhichholiyadigitalindustries.github.io/ChitrakalaProduction/portfolio/courtyard-ceremony-portraits</loc>
+    <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://chhichholiyadigitalindustries.github.io/ChitrakalaProduction/portfolio/ivory-sherwani-morning-calm</loc>
+    <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://chhichholiyadigitalindustries.github.io/ChitrakalaProduction/portfolio/childhood-and-family-light</loc>
+    <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://chhichholiyadigitalindustries.github.io/ChitrakalaProduction/films</loc>
+    <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://chhichholiyadigitalindustries.github.io/ChitrakalaProduction/blog</loc>
+    <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://chhichholiyadigitalindustries.github.io/ChitrakalaProduction/contact</loc>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
 </urlset>

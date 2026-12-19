@@ -20,6 +20,20 @@ const AlbumDetailPage = lazyWithRetry(() => import('./pages/AlbumDetailPage.jsx'
 const FilmsPage = lazyWithRetry(() => import('./pages/FilmsPage.jsx'), ['/films']);
 const BlogPage = lazyWithRetry(() => import('./pages/BlogPage.jsx'), ['/blog']);
 const BlogDetailPage = lazyWithRetry(() => import('./pages/BlogDetailPage.jsx'));
+const ServicesIndexPage = lazyWithRetry(
+  () => import('./pages/ServicesIndexPage.jsx'),
+  ['/services']
+);
+const ServiceDetailPage = lazyWithRetry(() =>
+  import('./pages/ServiceDetailPage.jsx')
+);
+const AreasWeServePage = lazyWithRetry(
+  () => import('./pages/AreasWeServePage.jsx'),
+  ['/areas-we-serve']
+);
+const LocationDetailPage = lazyWithRetry(() =>
+  import('./pages/LocationDetailPage.jsx')
+);
 const ContactPage = lazyWithRetry(
   () => import('./pages/ContactPage.jsx'),
   ['/contact']
@@ -47,6 +61,33 @@ export default function App() {
             <Route path="/films" element={<FilmsPage />} />
             <Route path="/blog" element={<BlogPage />} />
             <Route path="/blog/:slug" element={<BlogDetailPage />} />
+            <Route path="/services" element={<ServicesIndexPage />} />
+            <Route path="/services/:slug" element={<ServiceDetailPage />} />
+            <Route path="/areas-we-serve" element={<AreasWeServePage />} />
+            <Route
+              path="/photography-in-charkhi-dadri"
+              element={
+                <LocationDetailPage locationSlug="photography-in-charkhi-dadri" />
+              }
+            />
+            <Route
+              path="/photography-in-bhiwani"
+              element={
+                <LocationDetailPage locationSlug="photography-in-bhiwani" />
+              }
+            />
+            <Route
+              path="/photography-in-rohtak"
+              element={
+                <LocationDetailPage locationSlug="photography-in-rohtak" />
+              }
+            />
+            <Route
+              path="/photography-in-jhajjar"
+              element={
+                <LocationDetailPage locationSlug="photography-in-jhajjar" />
+              }
+            />
             <Route path="/contact" element={<ContactPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>

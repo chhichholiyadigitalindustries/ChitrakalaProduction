@@ -1881,6 +1881,252 @@
   gap: 0.75rem;
 }
 
+/* =========================================================
+   Service & Haryana Location SEO Pages
+   ========================================================= */
+.seo-service-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2.5rem 2rem;
+}
+
+@media (min-width: 720px) {
+  .seo-service-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1100px) {
+  .seo-service-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.seo-service-card {
+  display: grid;
+  gap: 0.85rem;
+  align-content: start;
+  padding: 1.35rem;
+  border: 1px solid var(--border-dark);
+  background-color: var(--bg-obsidian);
+}
+
+.seo-service-card__media {
+  display: block;
+}
+
+.seo-service-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.35rem;
+  margin-top: 0.25rem;
+}
+
+.seo-banner-split,
+.seo-related-split {
+  display: grid;
+  gap: clamp(2rem, 4vw, 3.5rem);
+  align-items: start;
+}
+
+@media (min-width: 860px) {
+  .seo-banner-split,
+  .seo-related-split {
+    grid-template-columns: 1.15fr 0.85fr;
+  }
+}
+
+.seo-direct-card {
+  display: grid;
+  gap: 0.9rem;
+  padding: clamp(1.35rem, 3vw, 2rem);
+  border: 1px solid var(--border-light);
+  background-color: #ece4d6;
+}
+
+.seo-direct-phone {
+  font-size: 1.125rem;
+  font-weight: 500;
+  color: var(--text-obsidian);
+}
+
+.surface-obsidian .seo-direct-phone,
+.surface-charcoal .seo-direct-phone {
+  color: var(--text-ivory);
+}
+
+.seo-inline-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.85rem 1.25rem;
+}
+
+.seo-hero-split {
+  display: grid;
+  gap: clamp(2rem, 4vw, 3.5rem);
+  align-items: center;
+}
+
+@media (min-width: 900px) {
+  .seo-hero-split {
+    grid-template-columns: 1.15fr 0.85fr;
+  }
+}
+
+.seo-hero-plate {
+  max-width: 440px;
+  width: 100%;
+  justify-self: center;
+}
+
+.seo-article-layout {
+  display: grid;
+  gap: clamp(2rem, 4vw, 3.5rem);
+  align-items: start;
+}
+
+@media (min-width: 920px) {
+  .seo-article-layout {
+    grid-template-columns: 1.3fr 0.7fr;
+  }
+}
+
+.seo-article-main {
+  display: grid;
+  gap: 2.25rem;
+}
+
+.seo-content-block {
+  display: grid;
+  gap: 1rem;
+}
+
+.seo-article-aside {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.seo-aside-card {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1.4rem;
+  border: 1px solid var(--border-dark);
+  background-color: var(--bg-obsidian);
+}
+
+.seo-aside-card--light {
+  border-color: var(--border-light);
+  background-color: #ece4d6;
+}
+
+.seo-check-list {
+  margin: 0.4rem 0 0;
+  padding-left: 1.15rem;
+  display: grid;
+  gap: 0.65rem;
+  color: var(--text-muted);
+  font-size: 0.94rem;
+  line-height: 1.6;
+}
+
+.seo-related-cards {
+  display: grid;
+  gap: 1rem;
+}
+
+.seo-mini-link-card {
+  display: grid;
+  gap: 0.25rem;
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--border-light);
+  background-color: #ece4d6;
+  color: var(--text-obsidian);
+  transition: border-color var(--duration-fast) var(--ease-editorial);
+}
+
+.seo-mini-link-card:hover {
+  border-color: var(--accent-antique);
+}
+
+.seo-mini-link-card strong {
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  font-weight: 500;
+}
+
+.seo-mini-link-card span:last-child {
+  font-size: 0.8125rem;
+  color: var(--accent-antique);
+}
+
+.seo-mini-link-card--dark {
+  border-color: var(--border-dark);
+  background-color: var(--bg-obsidian);
+  color: var(--text-ivory);
+}
+
+.seo-mini-link-card--dark span:last-child {
+  color: var(--accent-champagne);
+}
+
+.seo-note-muted {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--accent-champagne);
+}
+
+.seo-stack-links {
+  display: grid;
+  gap: 0.65rem;
+  margin-top: 0.25rem;
+}
+
+.seo-chip-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.seo-chip-link {
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--border-light);
+  background-color: #ece4d6;
+  color: var(--text-obsidian);
+  font-size: 0.875rem;
+  transition: border-color var(--duration-fast) var(--ease-editorial);
+}
+
+.seo-chip-link:hover {
+  border-color: var(--accent-antique);
+}
+
+.seo-portfolio-hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+  padding: 0.9rem 1.25rem;
+  margin-bottom: 2rem;
+  border: 1px solid var(--border-dark);
+  background-color: var(--bg-charcoal);
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.pillars-grid--two {
+  display: grid;
+  gap: 1.5rem;
+}
+
+@media (min-width: 780px) {
+  .pillars-grid--two {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
 :root[data-anim-enabled='false'] .hero__line,
 :root[data-anim-enabled='false'] .hero__eyebrow-in,
 :root[data-anim-enabled='false'] .hero__tagline-in,

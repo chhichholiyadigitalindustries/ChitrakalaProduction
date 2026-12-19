@@ -107,6 +107,9 @@ export function sanitizeBlogHtml(rawHtml = '') {
         node.remove();
         return;
       }
+      if (!preserved.alt) {
+        node.setAttribute('alt', 'Chitrakala Production photography');
+      }
       node.setAttribute('loading', 'lazy');
       node.setAttribute('decoding', 'async');
     }

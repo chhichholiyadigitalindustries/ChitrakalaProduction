@@ -1,4 +1,11 @@
 const BASE_PATH = (import.meta.env?.BASE_URL || '/').replace(/\/+$/, '');
+const CANONICAL_FALLBACK_URL =
+  'https://chhichholiyadigitalindustries.github.io/ChitrakalaProduction';
+const ENV_SITE_URL = import.meta.env?.VITE_SITE_URL || '';
+const RESOLVED_SITE_URL =
+  import.meta.env?.PROD && /(localhost|127\.0\.0\.1)/i.test(ENV_SITE_URL)
+    ? CANONICAL_FALLBACK_URL
+    : ENV_SITE_URL || CANONICAL_FALLBACK_URL;
 
 export const STUDIO_INFO = {
   name: 'CHITRAKALA PRODUCTION',
@@ -7,9 +14,7 @@ export const STUDIO_INFO = {
   tagline: 'We capture what words cannot express.',
   category: 'Wedding Photographer',
   extendedCategory: 'Wedding Photography & Film Production',
-  siteUrl:
-    import.meta.env?.VITE_SITE_URL ||
-    'https://chhichholiyadigitalindustries.github.io/ChitrakalaProduction',
+  siteUrl: RESOLVED_SITE_URL,
   location: {
     street: 'Paras Wali Gali',
     city: 'Charkhi Dadri',
@@ -23,11 +28,21 @@ export const STUDIO_INFO = {
     'Charkhi Dadri',
     'Bhiwani',
     'Rohtak',
-    'Hisar',
     'Jhajjar',
+    'Hisar',
+    'Jind',
+    'Mahendragarh',
+    'Rewari',
+    'Gurugram',
+    'Faridabad',
+    'Sonipat',
+    'Panipat',
+    'Karnal',
+    'Ambala',
     'Haryana',
     'Delhi NCR',
   ],
+  brandLogoUrl: `${BASE_PATH}/favicon.svg`,
   contact: {
     phoneDisplay: '+91 9812362098',
     phoneE164: '+919812362098',
