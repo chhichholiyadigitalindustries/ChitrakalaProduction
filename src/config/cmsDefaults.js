@@ -6,6 +6,7 @@ import {
   PHILOSOPHY_EMOTION_PHOTO,
   STUDIO_CRAFT_PLACEHOLDER,
 } from '../data/placeholderMedia.js';
+import { publicAsset } from './seo.js';
 import { STUDIO_INFO } from './studio.js';
 
 export const DEFAULT_BRANDING = {
@@ -52,6 +53,11 @@ export const DEFAULT_SEO_SETTINGS = {
     about: {
       title: 'The Studio — Wedding Photography in Haryana',
       description: `Learn about ${STUDIO_INFO.displayName}, a wedding photography studio in Charkhi Dadri offering candid photography, bridal photography, pre-wedding photography, and wedding videography across Haryana and Delhi NCR.`,
+    },
+    director: {
+      title: 'Meet the Photographer — Sanjay | Director Profile',
+      description:
+        'Meet Sanjay, founder and lead photographer of Chitrakala Production in Charkhi Dadri, Haryana. Trained at AAFT with Best Student honours in Still Photography.',
     },
     portfolio: {
       title: 'Weddings & Bridal Photography Portfolio',
@@ -296,6 +302,85 @@ export const DEFAULT_ABOUT_SECTIONS = [
       contactTitle: `Visit ${STUDIO_INFO.displayName} in ${STUDIO_INFO.location.city}`,
       contactCtaLabel: 'Book a Studio Visit',
       contactCtaLink: '/contact',
+    },
+  },
+];
+
+export const DEFAULT_DIRECTOR_SECTIONS = [
+  {
+    sectionKey: 'director_intro',
+    sectionLabel: 'Director Portrait & Biography',
+    visible: true,
+    order: 0,
+    content: {
+      eyebrow: 'Studio Director',
+      title: 'Meet the',
+      italicWord: 'Photographer',
+      subtitle: 'The Vision Behind Chitrakala Production',
+      directorName: 'Sanjay',
+      directorRole: 'Founder & Lead Photographer · Chitrakala Production',
+      portraitUrl: publicAsset('/studio-media/thumb/sanjay-director.webp'),
+      portraitAlt: 'Sanjay, Photographer and Director at Chitrakala Production',
+      bio1: "Hi, I'm Sanjay, a passionate photographer with a Bachelor's degree and over three years of hands-on experience behind the lens.",
+      bio2: 'My journey in photography began with a deep interest in visual storytelling. Over time, I have developed a keen eye for detail, composition and lighting.',
+      bio3: 'Whether capturing portraits, events or meaningful moments, I believe every photograph has the power to evoke emotions and tell a story.',
+      bio4: 'My photography approach blends creativity with technical precision. I pay close attention to light, atmosphere, mood and composition to bring out the natural beauty of every frame.',
+      bio5: 'For me, photography is more than just taking pictures. It is about creating meaningful visual stories and making every shoot a memorable experience.',
+    },
+  },
+  {
+    sectionKey: 'director_education',
+    sectionLabel: 'Photography Education & Diploma',
+    visible: true,
+    order: 1,
+    content: {
+      eyebrow: 'Education & Qualifications',
+      title: 'Formal study in',
+      italicWord: 'still photography.',
+      institution: 'Asian Academy of Film & Television (AAFT)',
+      qualification: 'Post Graduate Diploma Programme in Photography',
+      duration: 'March 2024 – March 2025',
+      note: 'Completed one-year intensive Post Graduate Diploma Programme training in photographic craft, studio lighting, portraiture, and visual storytelling.',
+      certificateUrl: publicAsset('/studio-media/thumb/sanjay-aaft-diploma.webp'),
+      certificateTitle: 'AAFT Post Graduate Diploma Programme in Photography',
+      certificateMeta: 'Issued to Sanjay · Mar. 2024 – Mar. 2025',
+      certificateCaption:
+        'Original Post Graduate Diploma certificate awarded by Asian Academy of Film & Television (AAFT), Noida.',
+    },
+  },
+  {
+    sectionKey: 'director_achievement',
+    sectionLabel: 'Recognition & Achievement',
+    visible: true,
+    order: 2,
+    content: {
+      eyebrow: 'Recognition & Achievement',
+      title: 'Honoured for creative',
+      italicWord: 'discipline.',
+      achievement: 'Best Student – PG Diploma in Still Photography',
+      institution: 'Asian Academy of Film & Television (AAFT)',
+      session: '120th Batch (2024–25)',
+      date: '10 March 2025',
+      signatory: 'Yogesh Mishra · Dean, AAFT',
+      note: 'Awarded Best Student in the PG Diploma in Still Photography course in recognition of creative approach and professional commitment.',
+      certificateUrl: publicAsset('/studio-media/thumb/sanjay-aaft-award.webp'),
+      certificateTitle: "AAFT Dean's Appreciation Letter — Best Student",
+      certificateMeta: 'Issued to Sanjay · 120th Batch · 10 March 2025',
+      certificateCaption:
+        'Official appreciation and award letter signed by Yogesh Mishra, Dean, Asian Academy of Film & Television (Ref: AAFT/Dean/23/Mar2025).',
+    },
+  },
+  {
+    sectionKey: 'director_certificates',
+    sectionLabel: 'Verified Certificate Gallery',
+    visible: true,
+    order: 3,
+    content: {
+      eyebrow: 'Original Credentials',
+      title: 'Verified Certificate',
+      italicWord: 'Gallery',
+      description:
+        'Original qualification and award documents issued to Sanjay at Asian Academy of Film & Television (AAFT). Select any plate to inspect in full resolution.',
     },
   },
 ];

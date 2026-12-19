@@ -80,7 +80,7 @@
 .nav-desktop {
   display: none;
   align-items: center;
-  gap: 2.35rem;
+  gap: clamp(1.35rem, 2vw, 2.35rem);
 }
 
 @media (min-width: 960px) {

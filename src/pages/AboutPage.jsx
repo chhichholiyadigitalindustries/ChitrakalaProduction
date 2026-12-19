@@ -299,6 +299,9 @@ export default function AboutPage() {
                   >
                     {discSec.content.contactCtaLabel || 'Book a Studio Visit'}
                   </Link>
+                  <Link to="/director" className="btn">
+                    Meet the Photographer · Sanjay →
+                  </Link>
                   {contact.referenceWebsite && (
                     <a
                       href={contact.referenceWebsite}

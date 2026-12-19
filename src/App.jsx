@@ -8,6 +8,10 @@ import { lazyWithRetry } from './lib/lazyRoute.js';
 import HomePage from './pages/HomePage.jsx';
 
 const AboutPage = lazyWithRetry(() => import('./pages/AboutPage.jsx'), ['/about']);
+const DirectorPage = lazyWithRetry(
+  () => import('./pages/DirectorPage.jsx'),
+  ['/director']
+);
 const PortfolioPage = lazyWithRetry(
   () => import('./pages/PortfolioPage.jsx'),
   ['/portfolio']
@@ -35,6 +39,7 @@ export default function App() {
           <Route element={<Layout />}>
             <Route path="/" element={<HomePage />} />
             <Route path="/about" element={<AboutPage />} />
+            <Route path="/director" element={<DirectorPage />} />
             <Route path="/portfolio" element={<PortfolioPage />} />
             <Route path="/portfolio/:slug" element={<AlbumDetailPage />} />
             <Route path="/films" element={<FilmsPage />} />

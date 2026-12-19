@@ -3,15 +3,31 @@
    ========================================================= */
 .editorial-frame {
   position: relative;
+  width: 100%;
+  max-width: 100%;
   overflow: hidden;
   background-color: var(--bg-elevated);
   border: 1px solid var(--border-dark);
+}
+
+.editorial-frame picture {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .surface-ivory .editorial-frame,
 .surface-linen .editorial-frame {
   background-color: #e4dbcd;
   border-color: var(--border-light);
+}
+
+.editorial-frame--ratio-2-3 {
+  aspect-ratio: 2 / 3;
+}
+
+.editorial-frame--ratio-3-4 {
+  aspect-ratio: 3 / 4;
 }
 
 .editorial-frame--ratio-4-5 {
@@ -46,6 +62,12 @@
   transition:
     opacity 260ms var(--ease-editorial),
     transform 480ms var(--ease-editorial);
+}
+
+.editorial-frame__img--contain {
+  object-fit: contain;
+  object-position: center;
+  background-color: var(--bg-obsidian);
 }
 
 .editorial-frame__img--eager,
@@ -134,9 +156,10 @@
 
 .editorial-frame__caption {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 0.45rem 1rem;
   padding-top: 0.9rem;
 }
 
@@ -153,7 +176,7 @@
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--text-subtle);
-  white-space: nowrap;
+  white-space: normal;
 }
 
 .surface-ivory .editorial-frame__meta,
@@ -1484,6 +1507,137 @@
   height: 100%;
   object-fit: contain;
   background-color: #000;
+}
+
+/* =========================================================
+   Director Profile & Credentials
+   ========================================================= */
+.director-intro-grid {
+  display: grid;
+  gap: clamp(2.25rem, 5vw, 4.5rem);
+  align-items: start;
+}
+
+.director-intro-grid > *,
+.director-credential-grid > *,
+.director-cert-gallery > * {
+  min-width: 0;
+}
+
+@media (min-width: 900px) {
+  .director-intro-grid {
+    grid-template-columns: minmax(280px, 0.88fr) minmax(0, 1.12fr);
+  }
+}
+
+.director-portrait-wrap {
+  position: relative;
+}
+
+@media (min-width: 900px) {
+  .director-portrait-wrap {
+    position: sticky;
+    top: calc(var(--header-height) + 2rem);
+  }
+}
+
+.director-portrait-wrap .editorial-frame {
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+
+.director-bio {
+  display: grid;
+  gap: 1.35rem;
+  align-content: start;
+}
+
+.director-bio__signature {
+  display: grid;
+  gap: 0.35rem;
+  padding-top: 1.25rem;
+  margin-top: 0.5rem;
+  border-top: 1px solid var(--border-dark);
+}
+
+.director-credential-grid {
+  display: grid;
+  gap: clamp(2rem, 4.5vw, 4rem);
+  align-items: center;
+}
+
+@media (min-width: 860px) {
+  .director-credential-grid {
+    grid-template-columns: 1.05fr 0.95fr;
+  }
+
+  .director-credential-grid--reverse .director-credential-media {
+    order: -1;
+  }
+}
+
+.director-credential-card {
+  display: grid;
+  gap: 1.25rem;
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+  border: 1px solid var(--border-dark);
+  background-color: var(--bg-obsidian);
+}
+
+.surface-ivory .director-credential-card {
+  background-color: #ece4d6;
+  border-color: var(--border-light);
+}
+
+.director-facts {
+  display: grid;
+  gap: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border-dark);
+}
+
+.surface-ivory .director-facts {
+  border-top-color: var(--border-light);
+}
+
+.director-fact {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.director-fact__label {
+  font-size: 0.66rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent-champagne);
+}
+
+.surface-ivory .director-fact__label {
+  color: var(--accent-antique);
+}
+
+.director-fact__value {
+  font-family: var(--font-serif);
+  font-size: clamp(1.15rem, 1.8vw, 1.4rem);
+  line-height: 1.35;
+  color: inherit;
+}
+
+.director-cert-gallery {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(2rem, 4vw, 3rem);
+}
+
+@media (min-width: 768px) {
+  .director-cert-gallery {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.director-cert-item {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
 }
 
 :root[data-anim-enabled='false'] .hero__line,

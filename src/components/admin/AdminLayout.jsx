@@ -9,13 +9,14 @@ const SIDEBAR_ITEMS = [
   { path: '/admin/dashboard', label: 'Overview', code: '01', end: true },
   { path: '/admin/dashboard/home', label: 'Home Editor', code: '02' },
   { path: '/admin/dashboard/about', label: 'About Editor', code: '03' },
-  { path: '/admin/dashboard/albums', label: 'Wedding Albums', code: '04' },
-  { path: '/admin/dashboard/gallery', label: 'Photo Gallery', code: '05' },
-  { path: '/admin/dashboard/films', label: 'Films & Videos', code: '06' },
-  { path: '/admin/dashboard/services', label: 'Services', code: '07' },
-  { path: '/admin/dashboard/contact', label: 'Contact Info', code: '08' },
-  { path: '/admin/dashboard/settings', label: 'Website & SEO', code: '09' },
-  { path: '/admin/dashboard/enquiries', label: 'Enquiries', code: '10' },
+  { path: '/admin/dashboard/director', label: 'Director Profile', code: '04' },
+  { path: '/admin/dashboard/albums', label: 'Wedding Albums', code: '05' },
+  { path: '/admin/dashboard/gallery', label: 'Photo Gallery', code: '06' },
+  { path: '/admin/dashboard/films', label: 'Films & Videos', code: '07' },
+  { path: '/admin/dashboard/services', label: 'Services', code: '08' },
+  { path: '/admin/dashboard/contact', label: 'Contact Info', code: '09' },
+  { path: '/admin/dashboard/settings', label: 'Website & SEO', code: '10' },
+  { path: '/admin/dashboard/enquiries', label: 'Enquiries', code: '11' },
 ];
 
 export default function AdminLayout() {

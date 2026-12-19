@@ -39,12 +39,8 @@ export default function LightboxModal({
     if (!isOpen) {
       setIsClosing(false);
     }
-    const studioSources =
-    imgSrc && imgSrc !== item.fallbackSrc
-      ? buildStudioMediaSources(imgSrc)
-      : null;
 
-  return () => {
+    return () => {
       if (closeTimerRef.current) {
         window.clearTimeout(closeTimerRef.current);
       }
@@ -89,12 +85,7 @@ export default function LightboxModal({
       setIsFullscreen(Boolean(document.fullscreenElement));
     };
     document.addEventListener('fullscreenchange', onFsChange);
-    const studioSources =
-    imgSrc && imgSrc !== item.fallbackSrc
-      ? buildStudioMediaSources(imgSrc)
-      : null;
-
-  return () => document.removeEventListener('fullscreenchange', onFsChange);
+    return () => document.removeEventListener('fullscreenchange', onFsChange);
   }, []);
 
   useEffect(() => {
@@ -124,12 +115,7 @@ export default function LightboxModal({
     document.body.style.overflow = 'hidden';
     window.addEventListener('keydown', handleKeyDown);
 
-    const studioSources =
-    imgSrc && imgSrc !== item.fallbackSrc
-      ? buildStudioMediaSources(imgSrc)
-      : null;
-
-  return () => {
+    return () => {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener('keydown', handleKeyDown);
     };

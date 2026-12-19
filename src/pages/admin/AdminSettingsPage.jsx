@@ -15,6 +15,7 @@ import PageMeta from '../../components/ui/PageMeta.jsx';
 const SEO_PAGE_LABELS = [
   { key: 'home', label: 'Home Page' },
   { key: 'about', label: 'About / Studio Page' },
+  { key: 'director', label: 'Director Profile Page' },
   { key: 'portfolio', label: 'Weddings & Portfolio Page' },
   { key: 'films', label: 'Films & Videos Page' },
   { key: 'contact', label: 'Contact Page' },

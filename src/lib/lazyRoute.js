@@ -75,7 +75,7 @@ export function prefetchPublicRoutesIdle() {
   }
 
   const runPrefetch = () => {
-    ['/about', '/portfolio', '/films', '/contact'].forEach((path) => {
+    ['/about', '/director', '/portfolio', '/films', '/contact'].forEach((path) => {
       prefetchRoute(path);
     });
   };

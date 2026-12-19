@@ -4,6 +4,7 @@ import {
   DEFAULT_ANNOUNCEMENT,
   DEFAULT_BRANDING,
   DEFAULT_CONTACT_CMS,
+  DEFAULT_DIRECTOR_SECTIONS,
   DEFAULT_FILMS_HERO,
   DEFAULT_HOME_SECTIONS,
   DEFAULT_LAYOUT_SETTINGS,
@@ -92,6 +93,7 @@ function buildDefaultCmsBundle(isPreviewMode = false) {
     contact: DEFAULT_CONTACT_CMS,
     homeSections: DEFAULT_HOME_SECTIONS,
     aboutSections: DEFAULT_ABOUT_SECTIONS,
+    directorSections: DEFAULT_DIRECTOR_SECTIONS,
     portfolioHero: DEFAULT_PORTFOLIO_HERO,
     filmsHero: DEFAULT_FILMS_HERO,
   };
@@ -143,7 +145,7 @@ function mergeSettingsIntoBundle(settings = {}, pagesRows = [], sectionsRows = [
 
   const seoPages = { ...base.seo.pages };
   const settingSeoPages = settings.site_seo?.pages || {};
-  ['home', 'about', 'portfolio', 'films', 'contact'].forEach((pk) => {
+  ['home', 'about', 'director', 'portfolio', 'films', 'contact'].forEach((pk) => {
     const row = pageMap[pk];
     const rowTitle = useDraft ? row?.draft_seo_title || row?.seo_title : row?.seo_title;
     const rowDesc = useDraft
@@ -169,6 +171,7 @@ function mergeSettingsIntoBundle(settings = {}, pagesRows = [], sectionsRows = [
   // Merge sections from public_website_sections (or website_sections in admin preview) OR website_settings fallback
   const homeRows = (sectionsRows || []).filter((s) => s.page_key === 'home');
   const aboutRows = (sectionsRows || []).filter((s) => s.page_key === 'about');
+  const directorRows = (sectionsRows || []).filter((s) => s.page_key === 'director');
 
   const savedHomeList = useDraft
     ? settings.cms_home_draft?.sections
@@ -232,6 +235,24 @@ function mergeSettingsIntoBundle(settings = {}, pagesRows = [], sectionsRows = [
     });
   }
 
+  const savedDirectorList = useDraft
+    ? settings.cms_director_draft?.sections
+    : settings.cms_director_published?.sections;
+
+  let directorSections = mergeSections(
+    base.directorSections,
+    directorRows,
+    useDraft,
+    Array.isArray(savedDirectorList) ? savedDirectorList : []
+  );
+  if (
+    directorRows.length === 0 &&
+    Array.isArray(savedDirectorList) &&
+    savedDirectorList.length > 0
+  ) {
+    directorSections = mergeSections(base.directorSections, savedDirectorList, useDraft);
+  }
+
   const portfolioPageData = useDraft
     ? pageMap.portfolio?.draft_data
     : pageMap.portfolio?.published_data;
@@ -250,6 +271,7 @@ function mergeSettingsIntoBundle(settings = {}, pagesRows = [], sectionsRows = [
     contact,
     homeSections,
     aboutSections,
+    directorSections,
     portfolioHero: {
       ...base.portfolioHero,
       ...(portfolioPageData?.hero || {}),

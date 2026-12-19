@@ -4,6 +4,7 @@ import {
   DEFAULT_ANNOUNCEMENT,
   DEFAULT_BRANDING,
   DEFAULT_CONTACT_CMS,
+  DEFAULT_DIRECTOR_SECTIONS,
   DEFAULT_FILMS_HERO,
   DEFAULT_HOME_SECTIONS,
   DEFAULT_LAYOUT_SETTINGS,
@@ -98,6 +99,7 @@ export async function loadAdminCmsState() {
       contact: DEFAULT_CONTACT_CMS,
       homeSections: mergeAdminSections(DEFAULT_HOME_SECTIONS),
       aboutSections: mergeAdminSections(DEFAULT_ABOUT_SECTIONS),
+      directorSections: mergeAdminSections(DEFAULT_DIRECTOR_SECTIONS),
       portfolioHero: DEFAULT_PORTFOLIO_HERO,
       filmsHero: DEFAULT_FILMS_HERO,
       albums: [],
@@ -157,6 +159,7 @@ export async function loadAdminCmsState() {
       contact: DEFAULT_CONTACT_CMS,
       homeSections: mergeAdminSections(DEFAULT_HOME_SECTIONS),
       aboutSections: mergeAdminSections(DEFAULT_ABOUT_SECTIONS),
+      directorSections: mergeAdminSections(DEFAULT_DIRECTOR_SECTIONS),
       portfolioHero: DEFAULT_PORTFOLIO_HERO,
       filmsHero: DEFAULT_FILMS_HERO,
       albums: [],
@@ -175,6 +178,7 @@ export async function loadAdminCmsState() {
 
   const homeDbRows = sectionsRows.filter((s) => s.page_key === 'home');
   const aboutDbRows = sectionsRows.filter((s) => s.page_key === 'about');
+  const directorDbRows = sectionsRows.filter((s) => s.page_key === 'director');
 
   const homeSections = mergeAdminSections(
     DEFAULT_HOME_SECTIONS,
@@ -188,13 +192,21 @@ export async function loadAdminCmsState() {
     settings.cms_about_draft?.sections || settings.cms_about_published?.sections || []
   );
 
+  const directorSections = mergeAdminSections(
+    DEFAULT_DIRECTOR_SECTIONS,
+    directorDbRows,
+    settings.cms_director_draft?.sections ||
+      settings.cms_director_published?.sections ||
+      []
+  );
+
   const pageMap = {};
   pagesRows.forEach((p) => {
     pageMap[p.page_key] = p;
   });
 
   const seoPages = { ...DEFAULT_SEO_SETTINGS.pages };
-  ['home', 'about', 'portfolio', 'films', 'contact'].forEach((pk) => {
+  ['home', 'about', 'director', 'portfolio', 'films', 'contact'].forEach((pk) => {
     const row = pageMap[pk];
     seoPages[pk] = {
       ...seoPages[pk],
@@ -249,6 +261,7 @@ export async function loadAdminCmsState() {
     contact,
     homeSections,
     aboutSections,
+    directorSections,
     portfolioHero: {
       ...DEFAULT_PORTFOLIO_HERO,
       ...(pageMap.portfolio?.draft_data?.hero ||
