@@ -145,7 +145,7 @@ export const FILM_PLACEHOLDERS = [
     videoUrl: SAMPLE_LICENSED_VIDEO,
     description:
       'A ceremonial wedding film shaped around quiet getting-ready pauses, natural laughter, and family warmth.',
-    isPlaceholder: true,
+    isPlaceholder: false,
   },
   {
     id: 'film-highlight-01',
@@ -161,7 +161,7 @@ export const FILM_PLACEHOLDERS = [
     videoUrl: SAMPLE_LICENSED_VIDEO,
     description:
       'Fine bridal details, morning preparations, and evening celebrations cut to an unhurried cinema rhythm.',
-    isPlaceholder: true,
+    isPlaceholder: false,
   },
   {
     id: 'film-teaser-01',
@@ -177,7 +177,7 @@ export const FILM_PLACEHOLDERS = [
     videoUrl: SAMPLE_LICENSED_VIDEO,
     description:
       'Brief atmospheric glimpses of anticipation, ornament, and quiet emotion before stepping into the mandap.',
-    isPlaceholder: true,
+    isPlaceholder: false,
   },
   {
     id: 'film-prewedding-01',
@@ -193,7 +193,7 @@ export const FILM_PLACEHOLDERS = [
     videoUrl: SAMPLE_LICENSED_VIDEO,
     description:
       'Natural-light motion portraits framed against timeless Indian stonework before wedding week begins.',
-    isPlaceholder: true,
+    isPlaceholder: false,
   },
 ];
 

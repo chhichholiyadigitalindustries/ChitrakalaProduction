@@ -1,5 +1,50 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+
+const STATIC_PUBLIC_ROUTE_DIRS = [
+  'about',
+  'director',
+  'portfolio',
+  'films',
+  'blog',
+  'contact',
+  'services',
+  'services/wedding-photography',
+  'services/pre-wedding-photography',
+  'services/ring-ceremony-photography',
+  'services/fashion-shoot',
+  'services/event-photography',
+  'services/portrait-photography',
+  'services/product-photography',
+  'services/maternity-shoot',
+  'services/baby-shoot',
+  'services/birthday-shoot',
+  'services/food-photography',
+  'areas-we-serve',
+  'photography-in-charkhi-dadri',
+  'photography-in-bhiwani',
+  'photography-in-rohtak',
+  'photography-in-jhajjar',
+];
+
+function ghPagesStaticRoutesPlugin() {
+  return {
+    name: 'chitrakala-gh-pages-static-routes',
+    closeBundle() {
+      const distDir = path.resolve(process.cwd(), 'dist');
+      const indexFile = path.join(distDir, 'index.html');
+      if (!fs.existsSync(indexFile)) return;
+      const html = fs.readFileSync(indexFile, 'utf8');
+      for (const relRoute of STATIC_PUBLIC_ROUTE_DIRS) {
+        const targetDir = path.join(distDir, relRoute);
+        fs.mkdirSync(targetDir, { recursive: true });
+        fs.writeFileSync(path.join(targetDir, 'index.html'), html, 'utf8');
+      }
+    },
+  };
+}
 
 function homeHeroPreloadPlugin() {
   let resolvedBase = '/ChitrakalaProduction/';
@@ -33,7 +78,7 @@ function homeHeroPreloadPlugin() {
 
 export default defineConfig({
   base: '/ChitrakalaProduction/',
-  plugins: [react(), homeHeroPreloadPlugin()],
+  plugins: [react(), homeHeroPreloadPlugin(), ghPagesStaticRoutesPlugin()],
   build: {
     rollupOptions: {
       output: {
