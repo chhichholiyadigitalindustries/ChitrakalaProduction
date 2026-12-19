@@ -279,7 +279,8 @@ export default function AboutPage() {
                   {contact.address || STUDIO_INFO.location.fullAddress} ·{' '}
                   <a
                     href={normalizeTelHref(contact.phone)}
-                    style={{ color: 'var(--accent-champagne)' }}
+                    className="phone-number"
+                    style={{ fontSize: '0.95rem', color: 'var(--accent-champagne)' }}
                   >
                     {contact.phone || STUDIO_INFO.contact.phoneDisplay}
                   </a>

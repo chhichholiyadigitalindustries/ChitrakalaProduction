@@ -694,7 +694,10 @@ export default function HomePage() {
                       </a>
                     )}
                     {c.showPhone !== false && (
-                      <a href={normalizeTelHref(contact.phone)} className="btn">
+                      <a
+                        href={normalizeTelHref(contact.phone)}
+                        className="btn btn--phone"
+                      >
                         {contact.phone || STUDIO_INFO.contact.phoneDisplay}
                       </a>
                     )}

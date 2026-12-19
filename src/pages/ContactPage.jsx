@@ -151,8 +151,8 @@ export default function ContactPage() {
                   <span className="contact-block__label">Telephone</span>
                   <a
                     href={normalizeTelHref(contact.phone)}
-                    className="heading-md"
-                    style={{ color: 'var(--text-ivory)' }}
+                    className="phone-number"
+                    style={{ fontSize: '1.125rem', color: 'var(--text-ivory)' }}
                   >
                     {contact.phone || STUDIO_INFO.contact.phoneDisplay}
                   </a>
@@ -310,6 +310,7 @@ export default function ContactPage() {
                       studio team will reach out shortly, or call{' '}
                       <a
                         href={normalizeTelHref(contact.phone)}
+                        className="phone-number"
                         style={{
                           color: 'var(--accent-champagne)',
                           textDecoration: 'underline',

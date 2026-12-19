@@ -21,19 +21,19 @@
   --border-dark-strong: rgba(246, 241, 233, 0.24);
   --border-light: rgba(25, 23, 21, 0.14);
 
-  /* Typography */
+  /* Typography — Refined Serif Headings + Clean Inter Sans */
   --font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
-  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', sans-serif;
 
-  /* Expressive Fluid Type Scale */
-  --text-xs: 0.72rem;
-  --text-sm: 0.86rem;
+  /* Balanced Fluid Type Scale */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
   --text-base: 1rem;
-  --text-md: 1.125rem;
-  --text-lg: clamp(1.4rem, 2.1vw, 1.85rem);
-  --text-xl: clamp(2rem, 3.5vw, 3.1rem);
-  --text-2xl: clamp(2.55rem, 4.8vw, 4.35rem);
-  --text-hero: clamp(2.9rem, 6.4vw, 5.75rem);
+  --text-md: 1.0625rem;
+  --text-lg: clamp(1.25rem, 1.85vw, 1.6rem);
+  --text-xl: clamp(1.6rem, 2.6vw, 2.35rem);
+  --text-2xl: clamp(2rem, 3.6vw, 3.15rem);
+  --text-hero: clamp(2.45rem, 4.8vw, 4.15rem);
 
   /* Layout & Spacing */
   --container-max: 1380px;

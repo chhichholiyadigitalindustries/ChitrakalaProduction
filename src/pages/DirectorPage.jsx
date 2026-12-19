@@ -164,9 +164,9 @@ export default function DirectorPage() {
                     <span
                       className="font-serif"
                       style={{
-                        fontSize: '1.55rem',
+                        fontSize: '1.45rem',
                         color: 'var(--text-ivory)',
-                        fontStyle: 'italic',
+                        fontStyle: 'normal',
                       }}
                     >
                       — {intro.directorName || 'Sanjay'}

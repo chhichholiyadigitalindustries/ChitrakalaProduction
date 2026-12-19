@@ -121,8 +121,8 @@ export default function Footer() {
               )}
               <a
                 href={normalizeTelHref(contact.phone)}
-                className="footer-link"
-                style={{ color: 'var(--text-ivory)' }}
+                className="footer-link phone-number"
+                style={{ fontSize: '0.95rem', color: 'var(--text-ivory)' }}
               >
                 {contact.phone || STUDIO_INFO.contact.phoneDisplay}
               </a>

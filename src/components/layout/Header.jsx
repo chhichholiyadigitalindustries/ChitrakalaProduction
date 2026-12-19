@@ -127,7 +127,13 @@ export default function Header() {
         <div className="nav-drawer__meta">
           <span className="eyebrow">{contact.city || 'Charkhi Dadri'}</span>
           <span>{contact.address}</span>
-          <a href={normalizeTelHref(contact.phone)}>{contact.phone}</a>
+          <a
+            href={normalizeTelHref(contact.phone)}
+            className="phone-number"
+            style={{ fontSize: '0.95rem', color: 'var(--text-ivory)' }}
+          >
+            {contact.phone}
+          </a>
         </div>
       </div>
     </header>
