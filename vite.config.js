@@ -47,7 +47,7 @@ function ghPagesStaticRoutesPlugin() {
 }
 
 function homeHeroPreloadPlugin() {
-  let resolvedBase = '/ChitrakalaProduction/';
+  let resolvedBase = '/';
   return {
     name: 'chitrakala-home-hero-preload',
     configResolved(config) {
@@ -77,7 +77,7 @@ function homeHeroPreloadPlugin() {
 }
 
 export default defineConfig({
-  base: '/ChitrakalaProduction/',
+  base: '/',
   plugins: [react(), homeHeroPreloadPlugin(), ghPagesStaticRoutesPlugin()],
   build: {
     rollupOptions: {

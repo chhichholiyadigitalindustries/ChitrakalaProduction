@@ -19,9 +19,11 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, '..');
 
+const RAW_SITE_URL = (process.env.VITE_SITE_URL || '').trim();
 const SITE_URL = (
-  process.env.VITE_SITE_URL ||
-  'https://chhichholiyadigitalindustries.github.io/ChitrakalaProduction'
+  RAW_SITE_URL && !/(localhost|127\.0\.0\.1)/i.test(RAW_SITE_URL)
+    ? RAW_SITE_URL
+    : 'https://chitrakalaproduction.com'
 ).replace(/\/+$/, '');
 
 const STATIC_ENTRIES = [

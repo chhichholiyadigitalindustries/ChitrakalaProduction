@@ -1,6 +1,5 @@
 const BASE_PATH = (import.meta.env?.BASE_URL || '/').replace(/\/+$/, '');
-const CANONICAL_FALLBACK_URL =
-  'https://chhichholiyadigitalindustries.github.io/ChitrakalaProduction';
+const CANONICAL_FALLBACK_URL = 'https://chitrakalaproduction.com';
 const ENV_SITE_URL = import.meta.env?.VITE_SITE_URL || '';
 const RESOLVED_SITE_URL =
   import.meta.env?.PROD && /(localhost|127\.0\.0\.1)/i.test(ENV_SITE_URL)

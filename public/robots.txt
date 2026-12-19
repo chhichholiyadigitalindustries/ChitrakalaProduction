@@ -1,9 +1,7 @@
 User-agent: *
 Allow: /
-Disallow: /ChitrakalaProduction/admin
-Disallow: /ChitrakalaProduction/admin/
 Disallow: /admin
 Disallow: /admin/
 Disallow: /*?cms_preview=
 
-Sitemap: https://chhichholiyadigitalindustries.github.io/ChitrakalaProduction/sitemap.xml
+Sitemap: https://chitrakalaproduction.com/sitemap.xml

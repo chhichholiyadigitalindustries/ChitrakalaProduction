@@ -8,30 +8,30 @@ This document explains how to sign in, upload photographs, update your Director 
 
 ## 1. Website URL
 
-- **Live Public Website:** https://chhichholiyadigitalindustries.github.io/ChitrakalaProduction/
+- **Live Public Website:** https://chitrakalaproduction.com/
 - **Key Public Pages:**
-  - Home: `/ChitrakalaProduction/`
-  - The Studio (About): `/ChitrakalaProduction/about`
-  - Director Profile (`Sanjay`): `/ChitrakalaProduction/director`
-  - Photography Gallery & Albums: `/ChitrakalaProduction/portfolio`
-  - Cinematic Films: `/ChitrakalaProduction/films`
-  - Photography Services (11 Specializations): `/ChitrakalaProduction/services`
-  - Haryana Coverage Hub: `/ChitrakalaProduction/areas-we-serve`
-  - Studio Blog / Journal: `/ChitrakalaProduction/blog`
-  - Contact & Enquiry Form: `/ChitrakalaProduction/contact`
+  - Home: `https://chitrakalaproduction.com/`
+  - The Studio (About): `https://chitrakalaproduction.com/about`
+  - Director Profile (`Sanjay`): `https://chitrakalaproduction.com/director`
+  - Photography Gallery & Albums: `https://chitrakalaproduction.com/portfolio`
+  - Cinematic Films: `https://chitrakalaproduction.com/films`
+  - Photography Services (11 Specializations): `https://chitrakalaproduction.com/services`
+  - Haryana Coverage Hub: `https://chitrakalaproduction.com/areas-we-serve`
+  - Studio Blog / Journal: `https://chitrakalaproduction.com/blog`
+  - Contact & Enquiry Form: `https://chitrakalaproduction.com/contact`
 
 ---
 
 ## 2. Admin Panel URL
 
-- **Direct Admin Login URL:** https://chhichholiyadigitalindustries.github.io/ChitrakalaProduction/admin/login
+- **Direct Admin Login URL:** https://chitrakalaproduction.com/admin/login
 - **Hidden Website Shortcut:** Double-click (desktop) or press-and-hold for ~1.2 seconds (mobile) on the small `CP` monogram + copyright line in the website footer.
 
 ---
 
 ## 3. Admin Login Instructions & Account Ownership
 
-1. Visit `/ChitrakalaProduction/admin/login`.
+1. Visit `https://chitrakalaproduction.com/admin/login`.
 2. Enter your authorized studio **SUPER_ADMIN** email (`chitarkalaproductionphotograph@gmail.com`) and your confidential password.
    - *Security note: Passwords, API secret keys, and database credentials are never stored in website source files or this guide.*
 3. Choose **Remember session on this device** if signing in from your personal computer, or leave it unchecked on shared devices.
